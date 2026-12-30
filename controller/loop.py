@@ -32,6 +32,7 @@ REVIEWER_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 MAX_REQUESTS_PER_MINUTE = 30
+REVIEWER_MAX_TOKENS = 16384
 MAX_REVIEW_ROUNDS = 6
 MAX_PLAN_ROUNDS = 2
 MAX_ROUND_FOLLOWUPS = 3
@@ -1056,7 +1057,7 @@ class Loop:
                 REVIEWER_MODEL,
                 [{"role": "system", "content": PLAN_REVIEWER_SYSTEM}, {"role": "user", "content": review_request}],
                 validate_plan_review_schema,
-                max_tokens=4096,
+                max_tokens=REVIEWER_MAX_TOKENS,
             )
             final_round = round_no == MAX_PLAN_ROUNDS
             if review["approved"]:
@@ -1293,7 +1294,7 @@ class Loop:
             {"role": "system", "content": REVIEWER_SYSTEM},
             {"role": "user", "content": content},
         ]
-        return self._ask_json("reviewer", REVIEWER_MODEL, messages, validate_review_schema, max_tokens=4096)
+        return self._ask_json("reviewer", REVIEWER_MODEL, messages, validate_review_schema, max_tokens=REVIEWER_MAX_TOKENS)
 
     # ---------- task execution ----------
 
