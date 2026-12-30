@@ -1,57 +1,79 @@
 NAME: Mobile RP
-GENRE: Single-player open-world "roleplay life" game for Android (Unity, C#), inspired by the GTA RP experience: you are a citizen of a living city with a job, home, money, relationships, crime and consequences. Original game only.
 
-THE CITY (map)
-- A large GTA-style city with districts: downtown with tall buildings, residential suburbs, industrial docks, beach/boardwalk, highway ring, hills/countryside, an airport edge.
-- Real road network: highways, main roads, side streets, intersections with traffic lights, sidewalks, crossings, alleys, parking lots.
-- Interiors for key places (apartment, shops, garage, police station, hospital, bar, job sites) as small separate scenes.
-- Day/night cycle and simple weather (clear, rain, fog).
-- WORLD STREAMING: the city is split into a grid of chunks like Minecraft. Only chunks near the player are loaded; far chunks unload. Use additive scenes with Addressables, async loading with no frame spikes, a configurable radius, and a low-detail far view of the skyline. Memory target: within 1.5 GB total on a 4 GB phone.
-- Generate the map with a procedural tool script (roads, blocks, building placement from a seed) so it can be built and adjusted by code.
+CORE HOOK (the reason to play this instead of other games)
+- A big, living, GTA-RP-style city for people on cheap Android phones. It runs fully OFFLINE, installs small, and works in short sessions. The pitch: "a whole city life in your pocket, no internet, no big download."
+- Original Indian-style city (autos, chai stalls, markets, flyovers, local shops, festivals, cricket). Multiple languages for UI and NPC lines (English, Hindi, Telugu first). Never use GTA or Free Fire names, characters, logos, maps, music or assets.
+- NPCs remember what you do and react in funny, dramatic ways, so every session makes a story worth sharing.
 
-GRAPHICS (detail only where the player looks)
-- High detail: the area around the player, the player's vehicle, faces and hands of NPCs in conversation, shop fronts and signs on the current street.
-- Everything else: low-poly, low-resolution textures, simple materials, baked lighting, texture atlases, GPU instancing, aggressive LOD groups, occlusion culling, short draw distance with fog to hide pop-in.
-- Unity URP with a mobile profile. Quality settings: Low (default) and Medium. Target 30 FPS on cheap Android phones.
-- Compress textures (ASTC), audio and meshes. Report the size effect of each asset change.
-- Base download under 200 MB; large assets in Play Asset Delivery packs. When quality is similar, always choose the smaller option.
+TARGET DEVICE
+- Cheap Android phones (2-4 GB RAM). 30 FPS target. Quality presets: Low (default), Medium. Base download under 200 MB; large assets in Play Asset Delivery packs. Prefer the smaller option when quality is similar and log size impact of every change.
 
-PEOPLE AND NPC BRAINS
-- Hundreds of ambient citizens, but only simulated in full near the player. Far NPCs use a cheap abstract simulation (position on a schedule, no animation). When the player approaches they appear in a believable place and state.
-- Each NPC has: name, age, job, home, workplace, personality traits, needs (hunger, energy, money, social), mood, and a daily schedule (sleep, commute, work, eat, leisure).
-- Brain: utility-AI / needs-based decision system plus simple behavior trees. Actions: walk, sit, work, shop, talk, eat, drive, flee, call police, fight. Each NPC picks the highest-scoring action based on needs, time of day and the situation.
-- Navigation: Unity NavMesh for walking; waypoint lanes for traffic.
-- Reactions: NPCs notice the player, react to crimes (flee, report, fight back), keep short-term memory of events, and hold a relationship value for the player that changes dialogue and prices.
-- Dialogue: written dialogue trees that vary by personality and mood. No online AI during gameplay.
-- Performance: full AI for at most 30 NPCs at once, object pooling, AI updates staggered across frames.
+THE CITY
+- Large map with districts (downtown, residential, bazaar/market, industrial docks, beach, highway ring, outskirts). Real road network, traffic lights, sidewalks, crossings, alleys.
+- Chunk streaming like Minecraft: additive scenes + Addressables, async, configurable radius, low-detail far skyline, memory within 1.5 GB.
+- Interiors as small separate scenes. Day/night and weather.
+- Procedural map tool so the city is generated and adjusted by code.
+
+GRAPHICS
+- Detail only where the player looks (nearby streets, player vehicle, NPC faces in talk, shop fronts). Low-poly, low-res textures, atlases, instancing, LOD, occlusion culling, fog to hide pop-in, URP mobile profile, ASTC compression.
+
+NPC BRAINS
+- Full simulation only near the player (max 30 at once); far NPCs use cheap schedule simulation.
+- Each NPC: name, age, job, home, workplace, personality, needs (hunger, energy, money, social), mood, daily schedule, short-term memory, relationship value toward the player.
+- Utility-AI decisions + behavior trees. Actions: walk, sit, work, shop, talk, eat, drive, flee, call police, fight, complain, laugh, gossip.
+- Pooling, staggered AI updates.
+
+NPC VOICE AND REACTIONS
+- NPCs speak short casual lines when something happens: player bumps or pushes them, hits them, drives close, honks, steals, helps them, greets them, or ignores them. Lines depend on personality, mood, relationship and language.
+- Each NPC has a voice profile (pitch, speed, tone, style) so different NPCs sound different. Use a small bank of original voice clips with pitch/speed variation, or Android text-to-speech, whichever keeps size smallest. Verify choice with the docs and log the size impact.
+- Content setting: "Casual" (default, mild everyday banter, no slurs or hate, no sexual content) and "Family-friendly" (cleaner lines). Never include slurs, hate speech or content that would break Google Play policy. All lines and voices must be original or properly licensed. Never clone a real person's voice.
+- Player voice option: pick the player character's voice (pitch/type) for greetings and reactions.
+- Voice options screen: change NPC voice style globally (original, deep, light, fast, slow) and toggle NPC speech on/off, subtitles on/off, subtitle size, per-language voice.
+
+AUDIO SETTINGS
+- Separate sliders: master, music, effects, NPC voices, vehicle/engine, ambient city, UI sounds. Mute toggles. Mono/stereo. "Battery saver audio" that reduces voice count. Save settings.
+
+CUSTOM HUD
+- HUD editor: drag, resize and rotate buttons; change opacity; choose layouts (Classic, Minimal, Left-hand, Right-hand, Large buttons); toggle minimap, health, hunger, energy, money, wanted level; reset to default; save up to 3 presets.
+- Controls: sensitivity sliders, camera distance, tilt/steering style for vehicles, auto-run, aim assist-like helpers where needed.
+- Accessibility: text size, color-blind friendly options, haptics on/off.
+
+RECORDING AND SHARING
+- A clip feature: one button to record the last N seconds or start/stop recording gameplay, saved to the phone gallery in a small vertical-friendly format. Options: quality, duration, include/exclude mic and game audio, optional watermark with the game name. Ask permissions only when used. Research the correct Android screen-capture approach, pick the lightest one, and log battery/size/performance cost.
+- Share button to send clips to Instagram, YouTube Shorts, WhatsApp via the Android share sheet.
+- Photo mode: hide HUD, free camera, filters, save/share screenshot.
+- Auto "highlight" markers: when a big event happens (chase, crash, funny NPC reaction), offer "Save clip?" at a calm moment, never mid-action.
+
+GHOST PLAYERS (offline-friendly, no servers)
+- Players can export a small "city profile" code or file (job, home, reputation, outfit). Friends can import it so that character appears as an NPC in their city. Friend codes to share. No live servers.
+
+LIVE EVENTS
+- Seasonal events tied to real festivals and sports seasons (such as Diwali, cricket season), delivered as small downloadable content packs, with an offline fallback.
 
 PLAYER SYSTEMS (priority order)
- 1. Movement, camera, touch controls, sprint, jump, enter/exit vehicle.
- 2. Chunk streaming for the city.
- 3. Character creation: name, look, backstory.
- 4. Vehicles: driving with simple physics, fuel, traffic that obeys lights.
- 5. Jobs: taxi, mechanic, delivery, shop worker, paramedic, police, with tasks and pay, built as RP loops.
- 6. Home: apartment (rent, sleep, save), money, hunger, energy, health.
- 7. NPC citizens with the brains above.
- 8. Crime and consequences: wanted level, police response, fines, jail or hospital, reputation.
- 9. Relationships: NPCs remember you; friends, enemies, business contacts.
-10. Save/load of world state, inventory and relationships.
-11. Menu with a "Vote for multiplayer" button (counter only).
-
-ROLEPLAY FEEL
-- No mission list to finish. The city runs on its own and the player chooses a life: honest worker, racer, small-time criminal, etc.
-- Random events: accidents, robberies, job offers, NPC requests.
-- Choices have lasting effects on money, reputation and NPC behavior.
+ 1. Movement, camera, touch controls, vehicle enter/exit.
+ 2. Chunk streaming city + procedural map.
+ 3. Settings menu: audio, HUD editor, controls, language, graphics, content setting.
+ 4. Character creation (name, look, backstory, voice).
+ 5. Vehicles with traffic and lights.
+ 6. NPC citizens with brains, schedules and memory.
+ 7. NPC speech and reactions + voice profiles + subtitles.
+ 8. Jobs: taxi, mechanic, delivery, shopkeeper, paramedic, police, as roleplay loops.
+ 9. Home: apartment, money, hunger, energy, health.
+10. Crime and consequences: wanted level, police, fines, jail/hospital, reputation.
+11. Relationships and memory.
+12. Clip recording, photo mode, share.
+13. Ghost player import/export.
+14. Save/load.
+15. Ads and "Vote for multiplayer" counter button.
+16. Festival event pack system.
 
 MONETISATION AND PLAY STORE RULES
-- Free to play, image-only ads via Google AdMob, no video ads.
-- Every ad has a visible close button (X) from the first frame. Show ads only at calm moments (game open, between jobs, after a score screen), never during gameplay. Max one per session by default. Pause the game while an ad is on screen.
-- Follow Google Play policy; build as an Android App Bundle; no copied IP.
+- Free to play with image-only AdMob ads, no video ads. Every ad has a visible X from the first frame. Show ads only at calm moments (game open, between jobs, after score screens), never during gameplay. Max one per session by default. Pause the game while an ad shows. Follow Google Play policy; build an Android App Bundle.
 
 LATER (do NOT build now)
-- Multiplayer with voice and text chat, only if the vote counter reaches 5,000.
+- Real-time multiplayer with voice and text chat, only if the vote counter reaches 5,000.
 
 REALITY RULES
-- This is a very large game. Build vertically: first a small playable slice (one district, 10 NPCs, one job, one car), proven on a low-end phone, then expand district by district.
-- Never add a feature that fails the size or performance limits. If it does not fit, simplify it and log why.
-- Every task needs an acceptance test (build passes, test passes, screenshot checked, frame time and memory logged).
+- Build vertically: a small playable slice first (one district, 10 NPCs with speech, one job, one car, settings menu, clip button), prove it on a low-end phone, then expand.
+- Every task has an acceptance test (build passes, test passes, screenshot checked, frame time, memory and APK size logged). Never add a feature that fails the size or performance limits; simplify it and log why.
