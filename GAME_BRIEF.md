@@ -1,4 +1,4 @@
-NAME: [your original game name]
+NAME: Mobile RP
 GENRE: Single-player open-world "roleplay life" game for Android (Unity, C#), inspired by the GTA RP experience: you are a citizen of a living city with a job, home, money, relationships, crime and consequences. Original game only.
 
 THE CITY (map)
