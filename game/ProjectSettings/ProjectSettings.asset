@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 00000000000000000000000000000000
+  AndroidProfiler: 0
+  defaultScreenOrientation: 4
+  targetDevice: 2
+  colorSpace: 1
+  companyName: MobileRP
+  productName: Mobile RP
+  defaultInterfaceOrientation: 1
+  AndroidMinSdkVersion: 23
+  AndroidTargetSdkVersion: 33
+  AndroidBuildType: 0
+  androidTextureCompressionFormat: 2
+  textureCompression: 2
+  stripEngineCode: 1
+  scriptingBackend: 1
+  il2cppCompilerConfiguration: 1
+  incrementalIl2cppBuild: 1
+  AndroidTargetArchitectures: 2
+  bundleVersion: 0.1.0
+  preloadedAssets: []
+  metroInputSource: 0
+  applicationIdentifier:
+    Android: com.mobilerp.game

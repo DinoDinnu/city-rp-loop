@@ -1,0 +1,10 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+EditorUserBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 0
+  m_activeBuildTarget: 12
+  m_activeBuildTargetAndroid: 1
+  m_buildAppBundle: 0
+  m_exportAsGoogleAndroidProject: 0
