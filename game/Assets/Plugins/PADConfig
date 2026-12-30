@@ -1,0 +1,14 @@
+# Play Asset Delivery configuration for Mobile RP
+# Base AAB must stay under 200 MB. Large content (districts, festival event
+# packs) goes into PAD packs:
+#
+# pack: testpack
+#   delivery: install-time   (verifies AAB packaging in CI)
+#   contents: Assets/Plugins/AndroidAssetPacks/testpack/src/main/assets/pack_marker.txt
+#
+# Later packs (on-demand):
+#   district_downtown, district_bazaar, eventpack_diwali, eventpack_cricket
+#
+# Packs are placed under:
+#   game/Assets/Plugins/AndroidAssetPacks/<packname>/src/main/assets/
+# Unity's Android build system packages them automatically when building the AAB.

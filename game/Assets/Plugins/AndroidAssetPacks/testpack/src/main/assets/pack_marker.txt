@@ -1,0 +1,1 @@
+MobileRP test PAD pack (install-time). Verifies AAB packaging in CI.
