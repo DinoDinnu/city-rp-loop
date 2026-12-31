@@ -6,8 +6,7 @@ using MobileRP.Core;
 namespace MobileRP.UI
 {
     /// <summary>
-    /// Settings menu shell: graphics presets, language, content setting.
-    /// Audio/HUD/controls panels added by later tasks.
+    /// Settings menu shell: graphics presets, language, content setting, audio.
     /// </summary>
     public sealed class SettingsMenu : MonoBehaviour
     {
@@ -18,6 +17,10 @@ namespace MobileRP.UI
         [SerializeField] private TMP_Dropdown contentDropdown;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button saveButton;
+        [SerializeField] private Button audioButton;
+
+        [Header("Sub-panels")]
+        [SerializeField] private AudioSettingsPanel audioPanel;
 
         private SettingsData _current;
         private bool _isOpen;
@@ -28,12 +31,14 @@ namespace MobileRP.UI
             SetupDropdowns();
             ApplySettings(_current);
             panelRoot.SetActive(false);
+            if (audioPanel != null) audioPanel.Close();
 
             closeButton.onClick.AddListener(Close);
             saveButton.onClick.AddListener(SaveAndClose);
             graphicsDropdown.onValueChanged.AddListener(OnGraphicsChanged);
             languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
             contentDropdown.onValueChanged.AddListener(OnContentChanged);
+            if (audioButton != null) audioButton.onClick.AddListener(OpenAudio);
         }
 
         private void SetupDropdowns()
@@ -101,6 +106,11 @@ namespace MobileRP.UI
         {
             QualitySettings.SetQualityLevel(data.graphicsQualityIndex, true);
             // Language and content setting applied by other systems
+        }
+
+        private void OpenAudio()
+        {
+            if (audioPanel != null) audioPanel.Open();
         }
     }
 }

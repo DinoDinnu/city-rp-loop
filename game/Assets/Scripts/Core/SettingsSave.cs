@@ -12,6 +12,30 @@ namespace MobileRP.Core
         public int languageIndex = 0;        // 0 = English, 1 = Hindi, 2 = Telugu
         public int contentSettingIndex = 0;  // 0 = Casual, 1 = Family-friendly
 
+        // Audio settings (0-1 normalized)
+        public float masterVolume = 1f;
+        public float musicVolume = 0.8f;
+        public float effectsVolume = 1f;
+        public float npcVoicesVolume = 0.9f;
+        public float vehicleVolume = 0.7f;
+        public float ambientVolume = 0.6f;
+        public float uiVolume = 1f;
+
+        // Mute toggles
+        public bool masterMute = false;
+        public bool musicMute = false;
+        public bool effectsMute = false;
+        public bool npcVoicesMute = false;
+        public bool vehicleMute = false;
+        public bool ambientMute = false;
+        public bool uiMute = false;
+
+        // Mono/Stereo
+        public bool monoAudio = false;
+
+        // Battery saver: reduces max real voices
+        public bool batterySaverAudio = false;
+
         public static SettingsData Default => new SettingsData();
     }
 
