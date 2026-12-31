@@ -32,6 +32,7 @@ REVIEWER_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 MAX_REQUESTS_PER_MINUTE = 30
+WRITER_MAX_TOKENS = 32000
 REVIEWER_MAX_TOKENS = 16384
 MAX_REVIEW_ROUNDS = 6
 MAX_PLAN_ROUNDS = 2
@@ -223,6 +224,8 @@ class NvidiaClient:
         self.limiter = limiter
         self.deadline = deadline
         self.base_url = config.base_url
+        self.last_finish_reason: str | None = None
+        self.last_content_chars = 0
 
     def _request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         url = f"{self.base_url}{path}"
@@ -293,6 +296,8 @@ class NvidiaClient:
             raise NvidiaAPIError("completion response did not contain choices[0].message.content") from None
         if isinstance(content, list):
             content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
+        self.last_finish_reason = str(finish_reason) if finish_reason is not None else None
+        self.last_content_chars = len(content) if isinstance(content, str) else 0
         if not isinstance(content, str) or not content.strip():
             raise NvidiaAPIError(f"completion returned empty content (finish_reason={finish_reason})")
         return content
@@ -387,6 +392,17 @@ def parse_json_object(text: str) -> dict[str, Any]:
     for candidate in candidates:
         try:
             value = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            return value
+    # Some replies prepend/append commentary around a valid JSON object.
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(stripped):
+        if char != "{":
+            continue
+        try:
+            value, _ = decoder.raw_decode(stripped, index)
         except json.JSONDecodeError:
             continue
         if isinstance(value, dict):
@@ -980,10 +996,17 @@ class Loop:
                 result = validator(parsed)
             except (ModelOutputError, ValueError, KeyError, TypeError) as exc:
                 detail = one_line(exc, 250)
+                finish = self.client.last_finish_reason or "unknown"
+                chars = self.client.last_content_chars
+                diagnostic = f"{detail} [finish_reason={finish}, chars={chars}]"
+                print(f"INVALID {label} attempt {attempt}: {diagnostic}", flush=True)
                 self._record_failure(f"{label}:output", detail)
-                last_error = f"invalid output: {detail}"
+                last_error = f"invalid output: {diagnostic}"
                 if attempt == 3:
-                    raise BlockedError(f"{label} produced invalid output 3 times: {detail}") from None
+                    raise BlockedError(
+                        f"{label} produced invalid output 3 times: {detail} "
+                        f"(finish_reason={finish}, chars={chars})"
+                    ) from None
                 continue
             self.errors.reset()
             return result
@@ -1210,10 +1233,11 @@ class Loop:
                     "role": "user",
                     "content": (
                         f"Your previous change set was rejected: {last_error}. "
-                        "Return a corrected JSON change set only. Keep it small and under game/."
+                        "Return a corrected JSON change set only. Keep it small and under game/. "
+                        "If it was cut off, make file contents compact (under 250 lines total) and close every JSON string and bracket."
                     ),
                 })
-            data = self._ask_json(label, WRITER_MODEL, messages, validate_writer_schema, max_tokens=16384)
+            data = self._ask_json(label, WRITER_MODEL, messages, validate_writer_schema, max_tokens=WRITER_MAX_TOKENS)
             try:
                 self._apply_changes(data["changes"])
             except ChangeError as exc:
