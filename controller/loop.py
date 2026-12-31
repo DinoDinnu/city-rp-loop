@@ -44,7 +44,7 @@ DEFAULT_BUILD_TIMEOUT_SECONDS = 6 * 60 * 60
 DEFAULT_CODE_CHAR_BUDGET = 80_000
 MAX_CHANGES_PER_ROUND = 12
 MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
-API_TIMEOUT_SECONDS = 900
+API_TIMEOUT_SECONDS = 3600
 API_429_MAX_RETRIES = 5
 
 IGNORED_GAME_DIRS = {
@@ -308,7 +308,19 @@ class NvidiaClient:
         }
         if reasoning_effort:
             payload["reasoning_effort"] = reasoning_effort
-        data = self._request("POST", "/chat/completions", payload)
+        prompt_chars = sum(len(str(m.get("content", ""))) for m in messages)
+        started = time.monotonic()
+        print(f"API START model={model} max_tokens={max_tokens} prompt_chars={prompt_chars}", flush=True)
+        try:
+            data = self._request("POST", "/chat/completions", payload)
+        except Exception as exc:
+            print(
+                f"API FAIL model={model} after {time.monotonic() - started:.0f}s: "
+                f"{type(exc).__name__}: {one_line(exc, 180)}",
+                flush=True,
+            )
+            raise
+        print(f"API OK model={model} in {time.monotonic() - started:.0f}s", flush=True)
         try:
             choice = data["choices"][0]
             content = choice["message"]["content"]
