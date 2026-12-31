@@ -30,12 +30,12 @@ namespace MobileRP.UI
         [SerializeField] private Toggle batterySaverToggle;
         [SerializeField] private Button closeButton;
 
-        private AudioSettings _audio;
+        private MobileRP.Audio.AudioSettings _audio;
         private SettingsData _data;
 
         private void Awake()
         {
-            _audio = AudioSettings.Instance;
+            _audio = MobileRP.Audio.AudioSettings.Instance;
             _data = SettingsSave.Load();
             panelRoot.SetActive(false);
             if (_audio == null)

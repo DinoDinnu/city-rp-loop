@@ -12,6 +12,14 @@ namespace MobileRP.City
         public const float SecondsPerHour = 3600f;
         public const float DefaultTimeScale = 60f; // 1 real second = 1 game minute
 
+        /// <summary>Current in-game hour (0-24), updated by DayNight.</summary>
+        public static float CurrentHour { get; private set; } = 12f;
+
+        public static void SetCurrentHour(float hour24)
+        {
+            CurrentHour = Mathf.Repeat(hour24, HoursPerDay);
+        }
+
         /// <summary>Normalized 0-1 where 0 = midnight, 0.25 = 6am, 0.5 = noon, 0.75 = 6pm.</summary>
         public static float NormalizedTime(float hour24) => Mathf.Repeat(hour24, HoursPerDay) / HoursPerDay;
 

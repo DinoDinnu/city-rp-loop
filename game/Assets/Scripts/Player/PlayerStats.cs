@@ -1,5 +1,6 @@
 using UnityEngine;
 using MobileRP.Core;
+using MobileRP.City;
 
 namespace MobileRP.Player
 {
@@ -29,7 +30,6 @@ namespace MobileRP.Player
         public event System.Action<float> OnEnergyChanged;
         public event System.Action<float> OnHealthChanged;
 
-        private TimeManager _timeManager;
         private float _lastGameHour;
 
         private void Awake()
@@ -45,23 +45,13 @@ namespace MobileRP.Player
 
         private void Start()
         {
-            _timeManager = FindObjectOfType<TimeManager>();
-            if (_timeManager != null)
-                _lastGameHour = _timeManager.CurrentHour;
-            else
-                _lastGameHour = 12f; // fallback noon if TimeManager not yet spawned
+            _lastGameHour = TimeManager.CurrentHour;
             Load();
         }
 
         private void Update()
         {
-            if (_timeManager == null)
-            {
-                _timeManager = FindObjectOfType<TimeManager>();
-                if (_timeManager != null) _lastGameHour = _timeManager.CurrentHour;
-                else return;
-            }
-            float currentHour = _timeManager.CurrentHour;
+            float currentHour = TimeManager.CurrentHour;
             float deltaHours = currentHour - _lastGameHour;
             if (deltaHours < 0f) deltaHours += 24f; // handle midnight wrap (forward only)
             if (Mathf.Abs(deltaHours) > 0.001f)

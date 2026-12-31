@@ -43,6 +43,7 @@ namespace MobileRP.City
             _sun = sunLight != null ? sunLight : GetComponent<Light>();
             _sun.type = LightType.Directional;
             _lastHour = currentHour;
+            TimeManager.SetCurrentHour(currentHour);
             ApplyPreset(CurrentPreset);
         }
 
@@ -50,6 +51,7 @@ namespace MobileRP.City
         {
             if (!autoAdvance) return;
             currentHour = Mathf.Repeat(currentHour + (timeScale / 3600f) * Time.deltaTime, 24f);
+            TimeManager.SetCurrentHour(currentHour);
             if (Mathf.Abs(currentHour - _lastHour) >= 0.01f)
             {
                 _lastHour = currentHour;
@@ -120,6 +122,7 @@ namespace MobileRP.City
         {
             currentHour = Mathf.Repeat(hour24, 24f);
             _lastHour = currentHour;
+            TimeManager.SetCurrentHour(currentHour);
             UpdateSun();
             ApplyPreset(CurrentPreset);
             OnHourChanged?.Invoke(currentHour);

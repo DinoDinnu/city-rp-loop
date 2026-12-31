@@ -415,6 +415,46 @@ class Heartbeat(threading.Thread):
         self._stop_event.set()
 
 
+def _repair_unescaped_quotes(raw: str) -> str:
+    """Escape raw double quotes that appear inside JSON string values.
+
+    Models writing C# often emit e.g. `$"NPC_{i}"` without escaping the inner
+    quotes. A quote only closes a JSON string when the next non-space character
+    is a JSON delimiter; otherwise it is content and gets a backslash.
+    """
+    out: list[str] = []
+    in_string = False
+    index = 0
+    length = len(raw)
+    while index < length:
+        char = raw[index]
+        if in_string and char == "\\" and index + 1 < length:
+            out.append(char)
+            out.append(raw[index + 1])
+            index += 2
+            continue
+        if char == '"':
+            if not in_string:
+                in_string = True
+                out.append(char)
+                index += 1
+                continue
+            lookahead = index + 1
+            while lookahead < length and raw[lookahead] in " \t\r\n":
+                lookahead += 1
+            next_char = raw[lookahead] if lookahead < length else ""
+            if next_char in ",}]:":
+                in_string = False
+                out.append(char)
+            else:
+                out.append('\\"')
+            index += 1
+            continue
+        out.append(char)
+        index += 1
+    return "".join(out)
+
+
 def parse_json_object(text: str) -> dict[str, Any]:
     stripped = (text or "").strip()
     if stripped.startswith("```"):
@@ -440,6 +480,17 @@ def parse_json_object(text: str) -> dict[str, Any]:
             continue
         try:
             value, _ = decoder.raw_decode(stripped, index)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            return value
+    # Last resort: repair unescaped quotes inside source-code strings.
+    for candidate in candidates:
+        fixed = _repair_unescaped_quotes(candidate)
+        if fixed == candidate:
+            continue
+        try:
+            value = json.loads(fixed, strict=False)
         except json.JSONDecodeError:
             continue
         if isinstance(value, dict):

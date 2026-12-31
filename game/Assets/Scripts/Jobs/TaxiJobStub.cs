@@ -4,6 +4,7 @@ using TMPro;
 using MobileRP.Player;
 using MobileRP.Core;
 using MobileRP.NPC;
+using MobileRP.Vehicles;
 
 namespace MobileRP.Jobs
 {

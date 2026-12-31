@@ -336,6 +336,12 @@ def main() -> int:
         parsed_raw = parse_json_object('{"content":"line1\nline2"}')
         if parsed_raw.get("content") != "line1\nline2":
             failures.append("lenient JSON parser should accept raw newlines in strings")
+        repaired = parse_json_object(
+            '{"changes":[{"action":"write","path":"game/X.cs",'
+            '"content":"var s = $"NPC_{i}";"}]}'
+        )
+        if 'var s = $"NPC_{i}";' not in repaired["changes"][0]["content"]:
+            failures.append("JSON repair should escape unescaped quotes inside code strings")
     except Exception as exc:
         failures.append(f"writer schema fallback failed: {type(exc).__name__}: {exc}")
     print("=== DRY RUN 1: fake task, mocked API, rate limit, improvement gate, STOP after pass ===", flush=True)

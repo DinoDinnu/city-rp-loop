@@ -9,6 +9,8 @@ using MobileRP.Player;
 using MobileRP.Vehicles;
 using MobileRP.Audio;
 using MobileRP.UI;
+using System.Reflection;
+using GameAudioSettings = MobileRP.Audio.AudioSettings;
 
 namespace MobileRP.Tests
 {
@@ -33,11 +35,19 @@ namespace MobileRP.Tests
             if (_testRoot != null) Object.DestroyImmediate(_testRoot);
         }
 
+        private static void Invoke(object target, string method)
+        {
+            MethodInfo info = target.GetType().GetMethod(
+                method, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(info, $"Missing method {method} on {target.GetType().Name}");
+            info.Invoke(target, null);
+        }
+
         [Test]
         public void Bootstrap_AppliesMobileDefaults()
         {
             var bootstrap = _testRoot.AddComponent<Bootstrap>();
-            bootstrap.Awake();
+            Invoke(bootstrap, "Awake");
 
             Assert.AreEqual(30, Application.targetFrameRate);
             Assert.AreEqual(0, QualitySettings.vSyncCount);
@@ -82,19 +92,28 @@ namespace MobileRP.Tests
         [Test]
         public void PlayerController_MovesWithInput()
         {
+            var input = _testRoot.AddComponent<TouchInput>();
+            PropertyInfo moveProperty = typeof(TouchInput).GetProperty("Move",
+                BindingFlags.Public | BindingFlags.Instance);
+            Assert.IsNotNull(moveProperty);
+            moveProperty.GetSetMethod(true).Invoke(input, new object[] { new Vector2(1, 0) });
+
+            var cc = _testRoot.AddComponent<CharacterController>();
             var controller = _testRoot.AddComponent<PlayerController>();
             controller.moveSpeed = 4f;
-            var cc = _testRoot.AddComponent<CharacterController>();
-            Assert.IsNotNull(cc);
-
-            var input = _testRoot.AddComponent<TouchInput>();
-            // Simulate editor input via reflection
-            var moveField = typeof(TouchInput).GetField("Move",
-                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-            moveField.SetValue(input, new Vector2(1, 0));
+            Invoke(controller, "Awake");
 
             Vector3 before = _testRoot.transform.position;
-            controller.Update();
+            float oldCapture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 0.02f;
+            try
+            {
+                Invoke(controller, "Update");
+            }
+            finally
+            {
+                Time.captureDeltaTime = oldCapture;
+            }
             Vector3 after = _testRoot.transform.position;
             Assert.Greater((after - before).magnitude, 0.001f, "Player should move when input is provided");
         }
@@ -104,7 +123,7 @@ namespace MobileRP.Tests
         {
             _testRoot.AddComponent<Rigidbody>();
             var car = _testRoot.AddComponent<CarController>();
-            car.Awake();
+            Invoke(car, "Awake");
 
             var rb = _testRoot.GetComponent<Rigidbody>();
             Assert.IsNotNull(rb);
@@ -141,10 +160,10 @@ namespace MobileRP.Tests
         {
             // AudioMixer cannot be instantiated via ScriptableObject.CreateInstance.
             // Test that AudioSettings initializes without a mixer (null guard).
-            var audioSettings = _testRoot.AddComponent<AudioSettings>();
-            audioSettings.Awake();
-            audioSettings.Start();
-            Assert.IsNotNull(AudioSettings.Instance);
+            var audioSettings = _testRoot.AddComponent<GameAudioSettings>();
+            Invoke(audioSettings, "Awake");
+            Invoke(audioSettings, "Start");
+            Assert.IsNotNull(GameAudioSettings.Instance);
         }
     }
 }
