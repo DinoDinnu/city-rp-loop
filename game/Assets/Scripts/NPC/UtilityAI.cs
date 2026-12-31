@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using MobileRP.City;
 using MobileRP.NPC;
 
 namespace MobileRP.NPC
