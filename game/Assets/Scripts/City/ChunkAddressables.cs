@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
 
 namespace MobileRP.City
 {
@@ -18,8 +19,8 @@ namespace MobileRP.City
         [Tooltip("Addressable key for the far low-detail skyline prefab.")]
         public string skylineKey = "Skyline";
 
-        private readonly Dictionary<string, AsyncOperationHandle<UnityEngine.SceneManagement.SceneInstance>> _loadedChunks
-            = new Dictionary<string, AsyncOperationHandle<UnityEngine.SceneManagement.SceneInstance>>();
+        private readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> _loadedChunks
+            = new Dictionary<string, AsyncOperationHandle<SceneInstance>>();
         private AsyncOperationHandle<GameObject> _skylineHandle;
         private bool _skylineLoaded = false;
 
