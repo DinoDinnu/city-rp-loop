@@ -44,7 +44,7 @@ DEFAULT_BUILD_TIMEOUT_SECONDS = 6 * 60 * 60
 DEFAULT_CODE_CHAR_BUDGET = 80_000
 MAX_CHANGES_PER_ROUND = 12
 MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
-API_TIMEOUT_SECONDS = 300
+API_TIMEOUT_SECONDS = 1200
 API_429_MAX_RETRIES = 5
 
 IGNORED_GAME_DIRS = {
@@ -137,6 +137,7 @@ class Config:
             build_timeout_seconds=int(os.environ.get("LOOP_BUILD_TIMEOUT_SECONDS", DEFAULT_BUILD_TIMEOUT_SECONDS)),
             build_poll_seconds=float(os.environ.get("LOOP_BUILD_POLL_SECONDS", "20")),
             code_char_budget=int(os.environ.get("LOOP_CODE_CHAR_BUDGET", DEFAULT_CODE_CHAR_BUDGET)),
+            api_timeout_seconds=float(os.environ.get("LOOP_API_TIMEOUT_SECONDS", API_TIMEOUT_SECONDS)),
         )
 
     @property
