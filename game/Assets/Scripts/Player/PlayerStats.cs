@@ -127,6 +127,20 @@ namespace MobileRP.Player
             OnHealthChanged?.Invoke(_health);
         }
 
+        /// <summary>Modify energy directly (for sleep/rest interactions).</summary>
+        public void ModifyEnergy(float amount)
+        {
+            _energy = Mathf.Clamp(_energy + amount, 0f, 100f);
+            OnEnergyChanged?.Invoke(_energy);
+        }
+
+        /// <summary>Modify hunger directly (for eating interactions).</summary>
+        public void ModifyHunger(float amount)
+        {
+            _hunger = Mathf.Clamp(_hunger + amount, 0f, 100f);
+            OnHungerChanged?.Invoke(_hunger);
+        }
+
         /// <summary>Take damage.</summary>
         public void TakeDamage(float amount)
         {

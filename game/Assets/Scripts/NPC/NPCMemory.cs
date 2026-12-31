@@ -54,7 +54,7 @@ namespace MobileRP.NPC
         }
 
         /// <summary>Get the most recent memory of a specific type, or null.</summary>
-        public MemoryEntry GetLatest(string eventType)
+        public MemoryEntry? GetLatest(string eventType)
         {
             foreach (var m in _memories)
                 if (m.eventType == eventType) return m;

@@ -52,6 +52,9 @@ namespace MobileRP.Player
             _distance = Mathf.Clamp(distance, _minDistance, _maxDistance);
         }
 
+        /// <summary>Current camera distance (read-only for external access).</summary>
+        public float distance => _distance;
+
         public void SetDriveAssist(bool enabled)
         {
             _driveAssist = enabled;
