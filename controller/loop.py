@@ -426,13 +426,15 @@ def parse_json_object(text: str) -> dict[str, Any]:
         candidates.append(stripped[first : last + 1])
     for candidate in candidates:
         try:
-            value = json.loads(candidate)
+            # strict=False tolerates raw newlines/tabs inside JSON strings,
+            # which models often emit inside multi-line source code.
+            value = json.loads(candidate, strict=False)
         except json.JSONDecodeError:
             continue
         if isinstance(value, dict):
             return value
     # Some replies prepend/append commentary around a valid JSON object.
-    decoder = json.JSONDecoder()
+    decoder = json.JSONDecoder(strict=False)
     for index, char in enumerate(stripped):
         if char != "{":
             continue
@@ -456,6 +458,12 @@ def validate_writer_schema(obj: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(obj, dict):
         raise ModelOutputError("writer reply must be a JSON object")
     changes = obj.get("changes")
+    # Some replies return one change object directly, or put a single change
+    # object under "changes"; normalize both into the expected list.
+    if changes is None and obj.get("action") in ("write", "edit"):
+        changes = [obj]
+    elif isinstance(changes, dict):
+        changes = [changes]
     if not isinstance(changes, list) or not changes:
         raise ModelOutputError("writer.changes must be a non-empty list")
     if len(changes) > MAX_CHANGES_PER_ROUND:

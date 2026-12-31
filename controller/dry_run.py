@@ -29,6 +29,7 @@ from loop import (  # noqa: E402
     Deadline,
     Loop,
     RateLimiter,
+    parse_json_object,
     validate_writer_schema,
 )
 
@@ -324,6 +325,17 @@ def main() -> int:
         })
         if not validated["summary"] or not validated["size_impact"]:
             failures.append("writer schema fallbacks should produce non-empty metadata")
+        single = validate_writer_schema({
+            "action": "edit",
+            "path": "game/Assets/Scripts/Test.cs",
+            "search": "old",
+            "replace": "new",
+        })
+        if len(single["changes"]) != 1 or single["changes"][0]["action"] != "edit":
+            failures.append("single change object should normalize into changes list")
+        parsed_raw = parse_json_object('{"content":"line1\nline2"}')
+        if parsed_raw.get("content") != "line1\nline2":
+            failures.append("lenient JSON parser should accept raw newlines in strings")
     except Exception as exc:
         failures.append(f"writer schema fallback failed: {type(exc).__name__}: {exc}")
     print("=== DRY RUN 1: fake task, mocked API, rate limit, improvement gate, STOP after pass ===", flush=True)
