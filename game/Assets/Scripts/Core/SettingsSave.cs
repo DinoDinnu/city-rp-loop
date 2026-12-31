@@ -36,6 +36,13 @@ namespace MobileRP.Core
         // Battery saver: reduces max real voices
         public bool batterySaverAudio = false;
 
+        // Voice options
+        public int globalVoiceStyle = 0;          // 0=Original, 1=Deep, 2=Light, 3=Fast, 4=Slow
+        public bool npcSpeechEnabled = true;
+        public bool subtitlesEnabled = true;
+        public float subtitleSize = 1f;           // 0.5 to 1.5
+        public int perLanguageVoiceIndex = 0;     // matches languageIndex options
+
         public static SettingsData Default => new SettingsData();
     }
 
