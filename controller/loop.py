@@ -44,7 +44,7 @@ DEFAULT_BUILD_TIMEOUT_SECONDS = 6 * 60 * 60
 DEFAULT_CODE_CHAR_BUDGET = 80_000
 MAX_CHANGES_PER_ROUND = 12
 MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
-API_TIMEOUT_SECONDS = 1200
+API_TIMEOUT_SECONDS = 900
 API_429_MAX_RETRIES = 5
 
 IGNORED_GAME_DIRS = {
@@ -240,8 +240,7 @@ class NvidiaClient:
                 headers["Content-Type"] = "application/json"
             request = urllib.request.Request(url, data=body, headers=headers, method=method)
             try:
-                with urllib.request.urlopen(request, timeout=timeout) as response:
-                    raw = response.read().decode("utf-8", errors="replace")
+                raw = self._fetch_with_wall_timeout(request, timeout)
                 parsed = json.loads(raw)
                 if not isinstance(parsed, dict):
                     raise NvidiaAPIError("API returned a non-object JSON response")
@@ -264,6 +263,27 @@ class NvidiaClient:
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
                 raise NvidiaAPIError(f"{method} {path} failed: {type(exc).__name__}: {one_line(exc, 200)}") from None
         raise RateLimitExhausted("HTTP 429 retry loop exhausted")
+
+    @staticmethod
+    def _fetch_with_wall_timeout(request: urllib.request.Request, timeout: float) -> str:
+        """Enforce a total wall-clock timeout even if the server trickles bytes."""
+        result: dict[str, Any] = {}
+
+        def worker() -> None:
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    result["raw"] = response.read().decode("utf-8", errors="replace")
+            except BaseException as exc:  # propagated to the caller thread
+                result["error"] = exc
+
+        thread = threading.Thread(target=worker, daemon=True)
+        thread.start()
+        thread.join(timeout)
+        if thread.is_alive():
+            raise TimeoutError(f"request exceeded {timeout:.0f}s wall-clock timeout")
+        if "error" in result:
+            raise result["error"]
+        return str(result.get("raw", ""))
 
     def validate_models(self) -> None:
         data = self._request("GET", "/models")
