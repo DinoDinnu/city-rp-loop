@@ -59,8 +59,8 @@ namespace MobileRP.Vehicles
                          Mathf.Sign(_speed) * Time.fixedDeltaTime;
             transform.Rotate(0f, turn, 0f, Space.World);
 
-            _rb.linearVelocity = transform.forward * _speed +
-                                 Vector3.up * Mathf.Max(_rb.linearVelocity.y, -20f);
+            _rb.velocity = transform.forward * _speed +
+                           Vector3.up * Mathf.Max(_rb.velocity.y, -20f);
         }
     }
 }

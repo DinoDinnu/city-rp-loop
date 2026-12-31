@@ -1,6 +1,7 @@
-using System.Diagnostics;
 using System.Collections.Generic;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace MobileRP.City
 {
