@@ -1005,8 +1005,25 @@ class Loop:
         # The commit now owns the change; clear pending before push so a blocked
         # push cannot make the tree dirty by deleting committed new files.
         self._clear_pending()
-        self._git_retry(["push", "origin", "HEAD:main"], "git:push")
-        return self._git("rev-parse", "HEAD").stdout.strip()
+        for attempt in range(1, 4):
+            pushed = self._git("push", "origin", "HEAD:main", check=False)
+            if pushed.returncode == 0:
+                self.errors.reset()
+                return self._git("rev-parse", "HEAD").stdout.strip()
+            detail = one_line(pushed.stderr or pushed.stdout, 400)
+            if attempt == 3:
+                self._record_failure("git:push", detail)
+                raise BlockedError(f"git:push failed 3 times: {detail}")
+            # Remote moved ahead (e.g. an external fix was pushed): rebase and retry.
+            fetched = self._git("fetch", "origin", "main", check=False)
+            if fetched.returncode == 0:
+                rebased = self._git("rebase", "origin/main", check=False)
+                if rebased.returncode != 0:
+                    self._git("rebase", "--abort", check=False)
+                    self._record_failure("git:push", detail)
+                    raise BlockedError(f"git:push failed and rebase conflicted: {detail}")
+            time.sleep(min(2 ** attempt, 10))
+        raise BlockedError("git:push failed")
 
     # ---------- top-level lifecycle ----------
 
