@@ -4,7 +4,7 @@ using MobileRP.Jobs;
 namespace MobileRP.Jobs
 {
     /// <summary>
-    /// Simple job manager: holds references to available job stubs and
+    /// Simple job manager: holds references to available jobs and
     /// provides a way to start/stop them. For the vertical slice, only
     /// the taxi job is wired.
     /// </summary>
@@ -12,8 +12,8 @@ namespace MobileRP.Jobs
     {
         public static JobManager Instance { get; private set; }
 
-        [Header("Job Stubs")]
-        [SerializeField] private TaxiJobStub taxiJob;
+        [Header("Jobs")]
+        [SerializeField] private TaxiJob taxiJob;
 
         private void Awake()
         {
@@ -29,7 +29,7 @@ namespace MobileRP.Jobs
         private void Start()
         {
             // Auto-find if not assigned
-            if (taxiJob == null) taxiJob = FindObjectOfType<TaxiJobStub>();
+            if (taxiJob == null) taxiJob = FindObjectOfType<TaxiJob>();
         }
 
         /// <summary>Start the taxi job (e.g., from a UI button or NPC interaction).</summary>
@@ -48,6 +48,18 @@ namespace MobileRP.Jobs
         public bool IsTaxiJobActive()
         {
             return taxiJob != null && taxiJob.IsActive;
+        }
+
+        /// <summary>Get total earnings from the current taxi shift.</summary>
+        public int GetTaxiEarnings()
+        {
+            return taxiJob != null ? taxiJob.TotalEarnings : 0;
+        }
+
+        /// <summary>Get trips completed in the current taxi shift.</summary>
+        public int GetTaxiTripsCompleted()
+        {
+            return taxiJob != null ? taxiJob.TripsCompleted : 0;
         }
     }
 }
