@@ -43,6 +43,19 @@ namespace MobileRP.Core
         public float subtitleSize = 1f;           // 0.5 to 1.5
         public int perLanguageVoiceIndex = 0;     // matches languageIndex options
 
+        // Controls
+        public float lookSensitivity = 1f;
+        public float cameraDistance = 5f;
+        public int steeringStyle = 0;
+        public bool autoRun = false;
+        public bool aimAssist = true;
+        public bool driveAssist = true;
+
+        // Accessibility
+        public float textSizeScale = 1f;          // 0.75 to 1.5
+        public int colorBlindMode = 0;            // 0=Off, 1=Protanopia, 2=Deuteranopia, 3=Tritanopia
+        public bool hapticsEnabled = true;
+
         public static SettingsData Default => new SettingsData();
     }
 

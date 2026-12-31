@@ -3,42 +3,70 @@ using UnityEngine;
 namespace MobileRP.Player
 {
     /// <summary>
-    /// Third-person follow camera with touch look (yaw/pitch) and
-    /// sensitivity setting. Cheap: one transform update per frame.
+    /// Follows target position with configurable distance. Does NOT control rotation;
+    /// rotation is owned by TouchInput.ApplyLook to avoid fighting.
     /// </summary>
     public sealed class CameraFollow : MonoBehaviour
     {
+        [Header("Target")]
         public Transform target;
-        public float distance = 5f;
-        public float height = 2f;
-        public float lookSensitivity = 0.15f;
-        public float minPitch = -30f;
-        public float maxPitch = 60f;
 
-        private float _yaw;
-        private float _pitch = 15f;
-        private TouchInput _input;
+        [Header("Distance")]
+        [SerializeField] private float _distance = 5f;
+        [SerializeField] private float _minDistance = 2f;
+        [SerializeField] private float _maxDistance = 10f;
+        [SerializeField] private float _zoomSpeed = 5f;
 
-        private void Start()
+        [Header("Drive Assist")]
+        [SerializeField] private bool _driveAssist = true;
+        [SerializeField] private float _driveAssistLerp = 5f;
+
+        private Vector3 _offset;
+        private float _currentDistance;
+        private Quaternion _targetRotation;
+
+        private void Awake()
         {
-            _input = FindObjectOfType<TouchInput>();
-            if (target != null) _yaw = target.eulerAngles.y;
+            _currentDistance = _distance;
+            if (target != null)
+                _offset = transform.position - target.position;
         }
 
         private void LateUpdate()
         {
             if (target == null) return;
 
-            if (_input != null)
-            {
-                _yaw += _input.LookDelta.x * lookSensitivity;
-                _pitch = Mathf.Clamp(_pitch - _input.LookDelta.y * lookSensitivity, minPitch, maxPitch);
-            }
+            // Only update position; rotation is controlled by TouchInput
+            Vector3 desiredPos = target.position + _offset.normalized * _currentDistance;
+            transform.position = Vector3.Lerp(transform.position, desiredPos, Time.deltaTime * _zoomSpeed);
 
-            var rot = Quaternion.Euler(_pitch, _yaw, 0f);
-            Vector3 pivot = target.position + Vector3.up * height;
-            transform.position = pivot - rot * Vector3.forward * distance;
-            transform.rotation = rot;
+            // Optional: drive assist yaw alignment (only when in vehicle)
+            if (_driveAssist && _targetRotation != Quaternion.identity)
+            {
+                transform.rotation = Quaternion.Slerp(transform.rotation, _targetRotation, Time.deltaTime * _driveAssistLerp);
+            }
+        }
+
+        public void SetDistance(float distance)
+        {
+            _distance = Mathf.Clamp(distance, _minDistance, _maxDistance);
+        }
+
+        public void SetDriveAssist(bool enabled)
+        {
+            _driveAssist = enabled;
+        }
+
+        /// <summary>Call from vehicle controller to align camera yaw with vehicle.</summary>
+        public void SetDriveAssistRotation(Quaternion rotation)
+        {
+            _targetRotation = rotation;
+        }
+
+        /// <summary>Reset drive assist rotation target.</summary>
+        public void ClearDriveAssistRotation()
+        {
+            _targetRotation = Quaternion.identity;
         }
     }
 }
