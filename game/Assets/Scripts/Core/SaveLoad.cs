@@ -34,6 +34,14 @@ namespace MobileRP.Core
             }
         }
 
+        /// <summary>Timestamp-only autosave; gameplay systems save their data explicitly.</summary>
+        public static void SaveAll()
+        {
+            PlayerPrefs.SetFloat(LastSaveKey, Time.unscaledTime);
+            PlayerPrefs.Save();
+            Debug.Log("[MobileRP] SaveLoad: Autosave checkpoint recorded.");
+        }
+
         /// <summary>Saves position, wallet, and stats via explicit parameters.</summary>
         public static void SaveAll(Vector3 position, Quaternion rotation, int wallet, float hunger, float energy, float health)
         {

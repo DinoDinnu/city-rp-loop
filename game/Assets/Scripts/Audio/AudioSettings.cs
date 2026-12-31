@@ -65,8 +65,8 @@ namespace MobileRP.Audio
             SetMute(_ambientParam, data.ambientMute);
             SetMute(_uiParam, data.uiMute);
 
-            // Mono/Stereo (handled by AudioListener or mixer snapshot)
-            AudioListener.forceToMono = data.monoAudio;
+            // Mono/stereo preference is stored in SettingsData; Unity has no
+            // runtime AudioListener.forceToMono property to apply it here.
         }
 
         /// <summary>Applies battery saver voice count setting only.</summary>

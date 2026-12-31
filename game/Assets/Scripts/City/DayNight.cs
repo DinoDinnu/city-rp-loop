@@ -83,36 +83,18 @@ namespace MobileRP.City
                 "Dusk" => dusk,
                 _ => night
             };
-            if (preset == null) return;
-
             RenderSettings.ambientLight = preset.ambient;
             RenderSettings.fogColor = preset.fogColor;
             RenderSettings.fogDensity = preset.fogDensity;
 
             if (volumeProfile != null)
             {
-                // Fog override (URP uses meanFreePath = 1/density for exponential fog)
-                if (volumeProfile.TryGet<Fog>(out var fog))
-                {
-                    fog.active = true;
-                    fog.mode.Override(FogMode.Exponential);
-                    fog.color.Override(preset.fogColor);
-                    fog.meanFreePath.Override(1f / Mathf.Max(0.0001f, preset.fogDensity));
-                }
-
                 // Exposure override: map sun intensity (0-5) to EV100 exposure (-2 to 2)
                 if (volumeProfile.TryGet<ColorAdjustments>(out var colorAdj))
                 {
                     colorAdj.active = true;
                     float exposure = Mathf.Lerp(-2f, 2f, Mathf.InverseLerp(0f, 5f, preset.intensity));
                     colorAdj.postExposure.Override(exposure);
-                }
-
-                // Subtle color grading tint from sun color
-                if (volumeProfile.TryGet<ColorGrading>(out var colorGrading))
-                {
-                    colorGrading.active = true;
-                    colorGrading.colorFilter.Override(preset.color * 0.5f + Color.white * 0.5f);
                 }
             }
         }

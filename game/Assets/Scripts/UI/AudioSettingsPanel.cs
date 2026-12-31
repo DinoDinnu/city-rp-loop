@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using MobileRP.Core;
 using MobileRP.Audio;
@@ -67,7 +68,7 @@ namespace MobileRP.UI
             closeButton.onClick.AddListener(Close);
         }
 
-        private void SetupSlider(Slider slider, float value, System.Action<float> onChange)
+        private void SetupSlider(Slider slider, float value, UnityAction<float> onChange)
         {
             slider.minValue = 0f;
             slider.maxValue = 1f;
@@ -75,7 +76,7 @@ namespace MobileRP.UI
             slider.onValueChanged.AddListener(onChange);
         }
 
-        private void SetupToggle(Toggle toggle, bool value, System.Action<bool> onChange)
+        private void SetupToggle(Toggle toggle, bool value, UnityAction<bool> onChange)
         {
             toggle.isOn = value;
             toggle.onValueChanged.AddListener(onChange);
