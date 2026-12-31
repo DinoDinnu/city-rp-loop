@@ -60,7 +60,7 @@ namespace MobileRP.Core
                 go.AddComponent<PlayerStats>();
                 DontDestroyOnLoad(go);
             }
-            if (AudioSettings.Instance == null && audioMixerPrefab != null)
+            if (MobileRP.Audio.AudioSettings.Instance == null && audioMixerPrefab != null)
                 Instantiate(audioMixerPrefab);
             if (JobManager.Instance == null && jobManager == null)
             {

@@ -18,10 +18,10 @@ namespace MobileRP.Jobs
         public enum State { Inactive, WaitingForPickup, DrivingToDropoff, Completed }
 
         [Header("References")]
-        [SerializeField] private Transform playerTransform;
-        [SerializeField] private CarController playerCar;
-        [SerializeField] private Wallet wallet;
-        [SerializeField] private NPCSpeechStub passengerSpeech;
+        [SerializeField] public Transform playerTransform;
+        [SerializeField] public CarController playerCar;
+        [SerializeField] public Wallet wallet;
+        [SerializeField] public NPCSpeechStub passengerSpeech;
 
         [Header("Job Settings")]
         [SerializeField] private float pickupRadius = 5f;
@@ -32,7 +32,7 @@ namespace MobileRP.Jobs
         [Header("UI")]
         [SerializeField] private GameObject markerPrefab;
         [SerializeField] private GameObject farePanelPrefab;
-        [SerializeField] private Canvas uiCanvas;
+        [SerializeField] public Canvas uiCanvas;
 
         private State _state = State.Inactive;
         private Vector3 _pickupPos;
