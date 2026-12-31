@@ -2,7 +2,7 @@
 
 Automated Writer -> Reviewer build loop for the original Unity Android game described in [GAME_BRIEF.md](GAME_BRIEF.md).
 
-- **Writer:** `z-ai/glm-5.3-flash`
+- **Writer:** `nvidia/nemotron-3-ultra-550b-a55b`
 - **Reviewer (vision):** `nvidia/nemotron-3.5-super-vl-120b-a12b`
 - **NVIDIA OpenAI-compatible base URL:** `https://integrate.api.nvidia.com/v1` (model IDs verified against `GET /v1/models` on 2026-12-29; the loop re-checks them at startup and stops if either is missing).
 - **Android builds:** GitHub Actions only (`game-ci/unity-builder@v4`); the Unity editor does not run in Codespaces.

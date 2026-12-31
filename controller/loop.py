@@ -26,8 +26,10 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
-# Model IDs and base URL verified against NVIDIA docs / GET /v1/models on 2026-12-29.
-WRITER_MODEL = "z-ai/glm-5.3-flash"
+# Model IDs and base URL verified against NVIDIA docs / GET /v1/models.
+# Writer switched from z-ai/glm-5.3-flash on 2026-12-31 because the hosted
+# GLM endpoint hung with zero response bytes; Nemotron 3 Ultra is responsive.
+WRITER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 REVIEWER_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
@@ -44,7 +46,7 @@ DEFAULT_BUILD_TIMEOUT_SECONDS = 6 * 60 * 60
 DEFAULT_CODE_CHAR_BUDGET = 80_000
 MAX_CHANGES_PER_ROUND = 12
 MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
-API_TIMEOUT_SECONDS = 3600
+API_TIMEOUT_SECONDS = 600
 API_429_MAX_RETRIES = 5
 
 IGNORED_GAME_DIRS = {
@@ -1012,7 +1014,7 @@ class Loop:
                 })
             try:
                 # GLM-5.3-Flash cannot disable reasoning and reasoning tokens count toward max_tokens.
-                effort = "low" if model == WRITER_MODEL else None
+                effort = "low" if model == "z-ai/glm-5.3-flash" else None
                 text = self.client.chat(model, outgoing, max_tokens=max_tokens, reasoning_effort=effort)
             except RateLimitExhausted as exc:
                 raise BlockedError(str(exc)) from None

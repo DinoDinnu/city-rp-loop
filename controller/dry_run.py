@@ -77,7 +77,7 @@ class MockNvidiaClient:
         self.counts: dict[str, int] = {}
 
     def validate_models(self) -> None:
-        assert WRITER_MODEL == "z-ai/glm-5.3-flash"
+        assert WRITER_MODEL == "nvidia/nemotron-3-ultra-550b-a55b"
         assert REVIEWER_MODEL == "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
     @staticmethod
