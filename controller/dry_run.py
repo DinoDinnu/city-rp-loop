@@ -29,6 +29,7 @@ from loop import (  # noqa: E402
     Deadline,
     Loop,
     RateLimiter,
+    validate_writer_schema,
 )
 
 FAKE_TASK = """# 001 - Fake City Clock
@@ -313,6 +314,18 @@ def verify_scenario_one(root: Path, bare: Path, code: int, client, limiter, conf
 
 def main() -> int:
     failures: list[str] = []
+    try:
+        validated = validate_writer_schema({
+            "changes": [{
+                "action": "write",
+                "path": "game/Assets/Scripts/Test.cs",
+                "content": "class Test {}\n",
+            }]
+        })
+        if not validated["summary"] or not validated["size_impact"]:
+            failures.append("writer schema fallbacks should produce non-empty metadata")
+    except Exception as exc:
+        failures.append(f"writer schema fallback failed: {type(exc).__name__}: {exc}")
     print("=== DRY RUN 1: fake task, mocked API, rate limit, improvement gate, STOP after pass ===", flush=True)
     with tempfile.TemporaryDirectory(prefix="loop-dry-run-") as temp:
         base = Path(temp)

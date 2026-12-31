@@ -455,8 +455,6 @@ def _required_text(obj: dict[str, Any], key: str, label: str, allow_empty: bool 
 def validate_writer_schema(obj: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(obj, dict):
         raise ModelOutputError("writer reply must be a JSON object")
-    summary = _required_text(obj, "summary", "writer")
-    size_impact = _required_text(obj, "size_impact", "writer")
     changes = obj.get("changes")
     if not isinstance(changes, list) or not changes:
         raise ModelOutputError("writer.changes must be a non-empty list")
@@ -484,6 +482,24 @@ def validate_writer_schema(obj: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(replace, str):
                 raise ModelOutputError(f"{label}.replace must be a string")
             normalized.append({"action": "edit", "path": path, "search": search, "replace": replace})
+    # The change set itself is fully validated above. Some models omit the
+    # metadata fields even when the changes are valid, so derive safe fallbacks
+    # instead of blocking the loop for three rounds over summary text.
+    raw_summary = obj.get("summary")
+    summary = raw_summary.strip() if isinstance(raw_summary, str) else ""
+    if not summary:
+        names = [Path(change["path"]).name for change in normalized[:3]]
+        summary = f"Update {', '.join(names)}"
+        if len(normalized) > 3:
+            summary += f" (+{len(normalized) - 3} more)"
+    raw_size = obj.get("size_impact")
+    size_impact = raw_size.strip() if isinstance(raw_size, str) else ""
+    if not size_impact:
+        changed_lines = 0
+        for change in normalized:
+            text = change.get("content", change.get("replace", ""))
+            changed_lines += text.count("\n") + (1 if text else 0)
+        size_impact = f"{len(normalized)} file(s), ~{changed_lines} lines"
     return {"summary": summary, "size_impact": size_impact, "changes": normalized}
 
 
@@ -1026,6 +1042,7 @@ class Loop:
                     raise BlockedError(f"{label} failed after 3 API attempts: {detail}") from None
                 self.deadline.sleep(min(2 ** attempt, 10))
                 continue
+            parsed: dict[str, Any] | None = None
             try:
                 parsed = parse_json_object(text)
                 result = validator(parsed)
@@ -1033,14 +1050,15 @@ class Loop:
                 detail = one_line(exc, 250)
                 finish = self.client.last_finish_reason or "unknown"
                 chars = self.client.last_content_chars
-                diagnostic = f"{detail} [finish_reason={finish}, chars={chars}]"
+                keys = sorted(parsed.keys())[:10] if isinstance(parsed, dict) else []
+                diagnostic = f"{detail} [finish_reason={finish}, chars={chars}, keys={keys}]"
                 print(f"INVALID {label} attempt {attempt}: {diagnostic}", flush=True)
                 self._record_failure(f"{label}:output", detail)
                 last_error = f"invalid output: {diagnostic}"
                 if attempt == 3:
                     raise BlockedError(
                         f"{label} produced invalid output 3 times: {detail} "
-                        f"(finish_reason={finish}, chars={chars})"
+                        f"(finish_reason={finish}, chars={chars}, keys={keys})"
                     ) from None
                 continue
             self.errors.reset()
