@@ -4,9 +4,8 @@ using MobileRP.Jobs;
 namespace MobileRP.Jobs
 {
     /// <summary>
-    /// Simple job manager: holds references to available jobs and
-    /// provides a way to start/stop them. For the vertical slice, only
-    /// the taxi job is wired.
+    /// Job manager: holds references to available jobs and
+    /// provides a way to start/stop them. Supports taxi, mechanic, delivery, and shopkeeper jobs.
     /// </summary>
     public sealed class JobManager : MonoBehaviour
     {
@@ -14,6 +13,9 @@ namespace MobileRP.Jobs
 
         [Header("Jobs")]
         [SerializeField] private TaxiJob taxiJob;
+        [SerializeField] private MechanicJob mechanicJob;
+        [SerializeField] private DeliveryJob deliveryJob;
+        [SerializeField] private ShopkeeperJob shopkeeperJob;
 
         private void Awake()
         {
@@ -30,8 +32,12 @@ namespace MobileRP.Jobs
         {
             // Auto-find if not assigned
             if (taxiJob == null) taxiJob = FindObjectOfType<TaxiJob>();
+            if (mechanicJob == null) mechanicJob = FindObjectOfType<MechanicJob>();
+            if (deliveryJob == null) deliveryJob = FindObjectOfType<DeliveryJob>();
+            if (shopkeeperJob == null) shopkeeperJob = FindObjectOfType<ShopkeeperJob>();
         }
 
+        // ===== Taxi Job =====
         /// <summary>Start the taxi job (e.g., from a UI button or NPC interaction).</summary>
         public void StartTaxiJob()
         {
@@ -60,6 +66,115 @@ namespace MobileRP.Jobs
         public int GetTaxiTripsCompleted()
         {
             return taxiJob != null ? taxiJob.TripsCompleted : 0;
+        }
+
+        // ===== Mechanic Job =====
+        /// <summary>Start the mechanic job.</summary>
+        public void StartMechanicJob()
+        {
+            mechanicJob?.StartJob();
+        }
+
+        /// <summary>Stop the current mechanic job.</summary>
+        public void StopMechanicJob()
+        {
+            mechanicJob?.StopJob();
+        }
+
+        /// <summary>Check if mechanic job is currently active.</summary>
+        public bool IsMechanicJobActive()
+        {
+            return mechanicJob != null && mechanicJob.IsActive;
+        }
+
+        /// <summary>Get total earnings from the current mechanic shift.</summary>
+        public int GetMechanicEarnings()
+        {
+            return mechanicJob != null ? mechanicJob.TotalEarnings : 0;
+        }
+
+        /// <summary>Get vehicles repaired in the current mechanic shift.</summary>
+        public int GetVehiclesRepaired()
+        {
+            return mechanicJob != null ? mechanicJob.VehiclesRepaired : 0;
+        }
+
+        // ===== Delivery Job =====
+        /// <summary>Start the delivery job.</summary>
+        public void StartDeliveryJob()
+        {
+            deliveryJob?.StartJob();
+        }
+
+        /// <summary>Stop the current delivery job.</summary>
+        public void StopDeliveryJob()
+        {
+            deliveryJob?.StopJob();
+        }
+
+        /// <summary>Check if delivery job is currently active.</summary>
+        public bool IsDeliveryJobActive()
+        {
+            return deliveryJob != null && deliveryJob.IsActive;
+        }
+
+        /// <summary>Get total earnings from the current delivery shift.</summary>
+        public int GetDeliveryEarnings()
+        {
+            return deliveryJob != null ? deliveryJob.TotalEarnings : 0;
+        }
+
+        /// <summary>Get deliveries completed in the current delivery shift.</summary>
+        public int GetDeliveriesCompleted()
+        {
+            return deliveryJob != null ? deliveryJob.DeliveriesCompleted : 0;
+        }
+
+        // ===== Shopkeeper Job =====
+        /// <summary>Start the shopkeeper job.</summary>
+        public void StartShopkeeperJob()
+        {
+            shopkeeperJob?.StartJob();
+        }
+
+        /// <summary>Stop the current shopkeeper job.</summary>
+        public void StopShopkeeperJob()
+        {
+            shopkeeperJob?.StopJob();
+        }
+
+        /// <summary>Check if shopkeeper job is currently active.</summary>
+        public bool IsShopkeeperJobActive()
+        {
+            return shopkeeperJob != null && shopkeeperJob.IsActive;
+        }
+
+        /// <summary>Get total earnings from the current shopkeeper shift.</summary>
+        public int GetShopkeeperEarnings()
+        {
+            return shopkeeperJob != null ? shopkeeperJob.TotalEarnings : 0;
+        }
+
+        /// <summary>Get customers served in the current shopkeeper shift.</summary>
+        public int GetCustomersServed()
+        {
+            return shopkeeperJob != null ? shopkeeperJob.CustomersServed : 0;
+        }
+
+        // ===== Generic =====
+        /// <summary>Stop all active jobs.</summary>
+        public void StopAllJobs()
+        {
+            StopTaxiJob();
+            StopMechanicJob();
+            StopDeliveryJob();
+            StopShopkeeperJob();
+        }
+
+        /// <summary>Check if any job is currently active.</summary>
+        public bool IsAnyJobActive()
+        {
+            return IsTaxiJobActive() || IsMechanicJobActive() || IsDeliveryJobActive() || IsShopkeeperJobActive();
         }
     }
 }
