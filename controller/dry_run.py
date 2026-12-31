@@ -102,7 +102,7 @@ class MockNvidiaClient:
     ) -> str:
         assert model in (WRITER_MODEL, REVIEWER_MODEL)
         if model == WRITER_MODEL:
-            assert reasoning_effort == "low"
+            assert reasoning_effort is None
         self.limiter.wait()
         now = time.monotonic()
         kind = self._kind(messages)
