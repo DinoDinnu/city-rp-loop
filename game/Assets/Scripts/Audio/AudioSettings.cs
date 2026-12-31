@@ -129,5 +129,11 @@ namespace MobileRP.Audio
             var groups = _mixer.FindMatchingGroups(exposedName);
             return groups.Length > 0 ? groups[0] : null;
         }
+
+        /// <summary>Returns true if NPC voices are muted via settings.</summary>
+        public bool IsNPCVoicesMuted()
+        {
+            return _data != null && _data.npcVoicesMute;
+        }
     }
 }
