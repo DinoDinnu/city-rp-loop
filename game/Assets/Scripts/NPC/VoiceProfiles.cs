@@ -80,7 +80,7 @@ namespace MobileRP.NPC
             _source.rolloffMode = AudioRolloffMode.Linear;
             _source.maxDistance = 15f;
             if (_voiceMixerGroup != null) _source.outputAudioMixerGroup = _voiceMixerGroup;
-            else if (AudioSettings.Instance != null) _source.outputAudioMixerGroup = AudioSettings.Instance.GetGroup("NPCVoices");
+            else if (MobileRP.Audio.AudioSettings.Instance != null) _source.outputAudioMixerGroup = MobileRP.Audio.AudioSettings.Instance.GetGroup("NPCVoices");
         }
 
         private void Start() => LoadClipsForLanguage(_languageCode);
@@ -107,7 +107,7 @@ namespace MobileRP.NPC
             if (!_profile.useClipBank || !_clipsLoaded) return;
             if (!_clipCache.TryGetValue(contextKey, out var clips) || clips.Count == 0) return;
             if (VoiceSettings.Instance != null && !VoiceSettings.Instance.npcSpeechEnabled) return;
-            if (AudioSettings.Instance != null && AudioSettings.Instance.IsNPCVoicesMuted()) return;
+            if (MobileRP.Audio.AudioSettings.Instance != null && MobileRP.Audio.AudioSettings.Instance.IsNPCVoicesMuted()) return;
 
             var clip = clips[UnityEngine.Random.Range(0, clips.Count)];
             ApplyProfileToSource();
@@ -121,7 +121,7 @@ namespace MobileRP.NPC
             if (playerProfile == null) return;
             if (!_clipCache.TryGetValue(contextKey, out var clips) || clips.Count == 0) return;
             if (VoiceSettings.Instance != null && !VoiceSettings.Instance.npcSpeechEnabled) return;
-            if (AudioSettings.Instance != null && AudioSettings.Instance.IsNPCVoicesMuted()) return;
+            if (MobileRP.Audio.AudioSettings.Instance != null && MobileRP.Audio.AudioSettings.Instance.IsNPCVoicesMuted()) return;
 
             var clip = clips[UnityEngine.Random.Range(0, clips.Count)];
             float pitch = playerProfile.pitch;

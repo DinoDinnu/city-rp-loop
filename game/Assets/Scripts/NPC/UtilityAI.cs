@@ -88,7 +88,7 @@ namespace MobileRP.NPC
             return hour >= workStart && hour < workEnd;
         }
 
-        private struct UtilityOption
+        private sealed class UtilityOption
         {
             public readonly string Name;
             public readonly Func<float> Score;
