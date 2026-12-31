@@ -100,15 +100,6 @@ namespace MobileRP.NPC
         public bool isFlexible;
     }
 
-    [Serializable]
-    public struct MemoryEntry
-    {
-        public string eventType;  // "bumped", "helped", "robbed", "greeted", "fought"
-        public float timestamp;   // game hour
-        public float impact;      // -100 to +100 effect on relationship
-        public string description;
-    }
-
     /// <summary>Factory for creating varied NPC data.</summary>
     public static class NPCDataFactory
     {
