@@ -100,6 +100,18 @@ namespace MobileRP.NPC
         public bool isFlexible;
     }
 
+    /// <summary>A single memory entry: what happened, where, when, and how strong.</summary>
+    [System.Serializable]
+    public struct MemoryEntry
+    {
+        public string eventType;      // e.g., "player_helped", "player_hit", "gossip_player_helped"
+        public float impact;          // positive or negative
+        public Vector3 location;      // where it happened
+        public string detail;         // free text for UI/debug
+        public float timestampHours;  // in-game hour when recorded
+        public string sourceNpcId;    // who witnessed/originated it
+    }
+
     /// <summary>Factory for creating varied NPC data.</summary>
     public static class NPCDataFactory
     {

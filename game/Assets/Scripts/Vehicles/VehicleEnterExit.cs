@@ -58,7 +58,7 @@ namespace MobileRP.Vehicles
             _inside = true;
             if (_playerCtrl != null) _playerCtrl.enabled = false;
             car.SetDriven(true, _input);
-            if (_cam != null) { _cam.target = car.transform; _cam.distance = 7f; }
+            if (_cam != null) { _cam.target = car.transform; _cam.SetDistance(7f); }
             Debug.Log("[MobileRP] Entered car.");
         }
 
@@ -69,7 +69,7 @@ namespace MobileRP.Vehicles
             if (_playerCtrl != null) _playerCtrl.enabled = true;
             player.position = car.transform.position -
                               car.transform.right * exitOffset + Vector3.up * 0.5f;
-            if (_cam != null) { _cam.target = player; _cam.distance = 5f; }
+            if (_cam != null) { _cam.target = player; _cam.SetDistance(5f); }
             Debug.Log("[MobileRP] Exited car.");
         }
 
