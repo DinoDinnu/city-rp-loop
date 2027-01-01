@@ -4,9 +4,18 @@ using MobileRP.Player;
 namespace MobileRP.Vehicles
 {
     /// <summary>
+    /// Steering input style for the car.
+    /// </summary>
+    public enum SteeringStyle
+    {
+        Wheel,  // Touch screen virtual wheel (default)
+        Tilt    // Device accelerometer/gyro tilt (stub, inert until calibrated)
+    }
+
+    /// <summary>
     /// One low-poly drivable car. Arcade physics (no WheelColliders - cheaper
     /// on low-end): kinematic-style rigidbody with simple ground raycast.
-    /// Steering from TouchInput move axis; throttle from move.y.
+    /// Steering from TouchInput move axis (Wheel) or device tilt (Tilt).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class CarController : MonoBehaviour
@@ -17,9 +26,14 @@ namespace MobileRP.Vehicles
         public float steerRate = 90f;
         public Transform seatPoint;
 
+        [Header("Steering")]
+        [Tooltip("Select steering input method. Tilt reads device accelerometer but is inert until calibrated.")]
+        public SteeringStyle steeringStyle = SteeringStyle.Wheel;
+
         private Rigidbody _rb;
         private TouchInput _input;
         private float _speed;
+        private float _lastLoggedTilt = float.NaN;
 
         public bool IsDriven { get; private set; }
         public float Speed => _speed;
@@ -41,11 +55,37 @@ namespace MobileRP.Vehicles
 
         private void FixedUpdate()
         {
-            if (!IsDriven || _input == null) return;
+            if (!IsDriven) return;
 
-            Vector2 move = _input.Move;
-            float throttle = move.y;
-            float steer = move.x;
+            float throttle = 0f;
+            float steer = 0f;
+
+            if (steeringStyle == SteeringStyle.Wheel)
+            {
+                if (_input != null)
+                {
+                    Vector2 move = _input.Move;
+                    throttle = move.y;
+                    steer = move.x;
+                }
+            }
+            else // Tilt
+            {
+                // Throttle still from touch input if available
+                if (_input != null)
+                {
+                    throttle = _input.Move.y;
+                }
+                // Read tilt (accelerometer X axis) - stub, does not steer yet
+                float tilt = Input.acceleration.x;
+                // Threshold-based logging: only log when tilt changes significantly
+                if (float.IsNaN(_lastLoggedTilt) || Mathf.Abs(tilt - _lastLoggedTilt) > 0.01f)
+                {
+                    Debug.Log($"[MobileRP] Tilt steering stub: acceleration.x = {tilt:F3} (inert until calibrated)");
+                    _lastLoggedTilt = tilt;
+                }
+                // steer remains 0 until calibration is implemented
+            }
 
             // Simple longitudinal model.
             if (Mathf.Abs(throttle) > 0.05f)
