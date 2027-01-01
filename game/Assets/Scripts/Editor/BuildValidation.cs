@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.Build;
@@ -31,6 +32,68 @@ namespace MobileRP.Editor
             }
 
             Debug.Log($"[MobileRP] Build validation passed: Android texture compression format = {format} (ASTC).");
+        }
+    }
+
+    /// <summary>
+    /// Post-build processor to log APK size for CI metrics.
+    /// </summary>
+    public sealed class BuildSizeLogger : IPostprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            if (report.summary.platform != BuildTarget.Android)
+                return;
+
+            string outputPath = report.summary.outputPath;
+            if (File.Exists(outputPath))
+            {
+                FileInfo fileInfo = new FileInfo(outputPath);
+                double sizeMB = fileInfo.Length / (1024.0 * 1024.0);
+                Debug.Log($"[MobileRP] APK size: {sizeMB:F2} MB");
+            }
+            else
+            {
+                Debug.LogWarning($"[MobileRP] APK not found at {outputPath}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Static build entry point for CI. Sets explicit Android target and builds.
+    /// Call from command line: -executeMethod MobileRP.Editor.BuildValidation.PerformBuild
+    /// </summary>
+    public static class BuildValidation
+    {
+        public static void PerformBuild()
+        {
+            // Explicitly set Android target (avoids relying on m_activeBuildTarget: 12)
+            EditorUserBuildSettings.SwitchActiveBuildTargetAsync(BuildTargetGroup.Android, BuildTarget.Android);
+            
+            string[] scenes = { "Assets/Scenes/Main.unity" };
+            string outputPath = "Builds/MobileRP.apk";
+            
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = outputPath,
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+            
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            
+            if (report.summary.result == BuildResult.Succeeded)
+            {
+                Debug.Log($"[MobileRP] Build succeeded for Android target.");
+            }
+            else
+            {
+                Debug.LogError($"[MobileRP] Build failed: {report.summary.result}");
+                throw new System.Exception("Build failed");
+            }
         }
     }
 }
