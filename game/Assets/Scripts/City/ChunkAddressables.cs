@@ -4,12 +4,14 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
+using UnityEngine.SceneManagement;
 
 namespace MobileRP.City
 {
     /// <summary>
-    /// Handles Addressables loading/unloading of chunk scenes.
+    /// Handles Addressables loading/unloading of chunk scenes with object pooling.
     /// Each chunk is an additive scene addressed by a key like "Chunk_x_z".
+    /// Pooled chunks are deactivated (not unloaded) for fast reuse.
     /// </summary>
     public sealed class ChunkAddressables : MonoBehaviour
     {
@@ -21,6 +23,11 @@ namespace MobileRP.City
 
         private readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> _loadedChunks
             = new Dictionary<string, AsyncOperationHandle<SceneInstance>>();
+        private readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> _pooledChunks
+            = new Dictionary<string, AsyncOperationHandle<SceneInstance>>();
+        private readonly Queue<string> _poolOrder = new Queue<string>();
+        [Tooltip("Maximum number of chunks to keep in the pool. Older chunks are released when exceeded.")]
+        public int maxPooledChunks = 12;
         private AsyncOperationHandle<GameObject> _skylineHandle;
         private bool _skylineLoaded = false;
 
@@ -31,6 +38,7 @@ namespace MobileRP.City
 
         /// <summary>
         /// Loads a chunk additively by its grid coordinates.
+        /// Reuses pooled chunk if available, otherwise loads from Addressables.
         /// </summary>
         public void LoadChunk(int chunkX, int chunkZ, Action<bool> onComplete = null)
         {
@@ -41,7 +49,18 @@ namespace MobileRP.City
                 return;
             }
 
-            Addressables.LoadSceneAsync(key, UnityEngine.SceneManagement.LoadSceneMode.Additive)
+            // Try to get from pool first
+            if (_pooledChunks.TryGetValue(key, out var pooledHandle))
+            {
+                _pooledChunks.Remove(key);
+                _loadedChunks[key] = pooledHandle;
+                ActivateChunkRoots(pooledHandle.Result, true);
+                Debug.Log($"[MobileRP] Reused pooled chunk {key}");
+                onComplete?.Invoke(true);
+                return;
+            }
+
+            Addressables.LoadSceneAsync(key, LoadSceneMode.Additive)
                 .Completed += handle =>
                 {
                     if (handle.Status == AsyncOperationStatus.Succeeded)
@@ -59,18 +78,59 @@ namespace MobileRP.City
         }
 
         /// <summary>
+        /// Activates or deactivates all root GameObjects in a SceneInstance.
+        /// </summary>
+        private void ActivateChunkRoots(SceneInstance sceneInstance, bool activate)
+        {
+            if (!sceneInstance.Scene.isLoaded) return;
+            var roots = sceneInstance.Scene.GetRootGameObjects();
+            foreach (var go in roots)
+            {
+                go.SetActive(activate);
+            }
+        }
+
+        /// <summary>
         /// Unloads a chunk by its grid coordinates.
+        /// Moves to pool (deactivates roots) instead of destroying for reuse.
+        /// Evicts oldest pooled chunk if pool exceeds maxPooledChunks.
         /// </summary>
         public void UnloadChunk(int chunkX, int chunkZ)
         {
             string key = $"{chunkKeyPrefix}_{chunkX}_{chunkZ}";
             if (_loadedChunks.TryGetValue(key, out var handle))
             {
-                Addressables.UnloadSceneAsync(handle).Completed += _ =>
+                _loadedChunks.Remove(key);
+                ActivateChunkRoots(handle.Result, false);
+                _pooledChunks[key] = handle;
+                _poolOrder.Enqueue(key);
+                Debug.Log($"[MobileRP] Pooled chunk {key} (pool size: {_pooledChunks.Count})");
+
+                // Evict oldest if pool exceeds limit
+                while (_pooledChunks.Count > maxPooledChunks && _poolOrder.Count > 0)
                 {
-                    _loadedChunks.Remove(key);
-                    Debug.Log($"[MobileRP] Unloaded chunk {key}");
-                };
+                    string oldestKey = _poolOrder.Dequeue();
+                    if (_pooledChunks.TryGetValue(oldestKey, out var oldestHandle))
+                    {
+                        _pooledChunks.Remove(oldestKey);
+                        Addressables.UnloadSceneAsync(oldestHandle);
+                        Debug.Log($"[MobileRP] Evicted pooled chunk {oldestKey} (pool size: {_pooledChunks.Count})");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Fully releases a pooled chunk from memory (for memory pressure cleanup).
+        /// </summary>
+        public void ReleasePooledChunk(int chunkX, int chunkZ)
+        {
+            string key = $"{chunkKeyPrefix}_{chunkX}_{chunkZ}";
+            if (_pooledChunks.TryGetValue(key, out var handle))
+            {
+                _pooledChunks.Remove(key);
+                Addressables.UnloadSceneAsync(handle);
+                Debug.Log($"[MobileRP] Released pooled chunk {key}");
             }
         }
 
@@ -115,7 +175,7 @@ namespace MobileRP.City
         }
 
         /// <summary>
-        /// Unloads all chunks and skyline.
+        /// Unloads all chunks and skyline, including pooled chunks.
         /// </summary>
         public void UnloadAll()
         {
@@ -124,6 +184,11 @@ namespace MobileRP.City
                 Addressables.UnloadSceneAsync(kvp.Value);
             }
             _loadedChunks.Clear();
+            foreach (var kvp in _pooledChunks)
+            {
+                Addressables.UnloadSceneAsync(kvp.Value);
+            }
+            _pooledChunks.Clear();
             UnloadSkyline();
         }
 
