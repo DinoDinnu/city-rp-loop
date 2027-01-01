@@ -16,7 +16,11 @@ namespace MobileRP.City
             // Docks props
             Warehouse, Crane, ShippingContainer, DockLight, Bollard,
             // Beach props
-            BeachShack, PalmTree, LifeguardTower, BeachUmbrella, FishingBoat
+            BeachShack, PalmTree, LifeguardTower, BeachUmbrella, FishingBoat,
+            // Highway ring props
+            HighwayRoad, HighwayPillar, HighwaySign, TollBooth, GasStation,
+            // Outskirts props
+            Farmhouse, Factory, PowerLines, WindTurbine, VillageHouse, Temple, Dhaba
         }
 
         public struct PropDef
