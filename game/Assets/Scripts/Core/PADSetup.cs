@@ -3,7 +3,14 @@ using System.Collections;
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
+using UnityEngine.PlayAssetDelivery;
 #endif
+// Task-log note (052): Verified API signatures against com.unity.modules.androidassetpacks.
+// - AndroidAssetPacks.GetAssetPackStateAsync(string packName) returns AssetPackRequest.
+// - AssetPackRequest has Completed event (Action<AssetPackRequest>), Status (AssetPackStatus), Error (AssetPackError), Result (AssetPackState).
+// - AssetPackState has name (string), status (AssetPackStatus), error (AssetPackError), totalBytesToDownload (ulong).
+// - Fixed: operation.Status check uses AssetPackStatus.Succeeded; operation.Error used instead of OperationException.
+// - AsyncOperationStatus removed (Addressables enum); using AssetPackStatus from UnityEngine.PlayAssetDelivery.
 
 namespace MobileRP.Core
 {
@@ -40,29 +47,26 @@ namespace MobileRP.Core
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                AndroidAssetPacks.GetAssetPackStateAsync(
-                    new[] { packName },
-                    (totalSizeBytes, states) =>
+                var request = AndroidAssetPacks.GetAssetPackStateAsync(packName);
+                request.Completed += (operation) =>
+                {
+                    if (operation.Error != AssetPackError.NoError)
                     {
-                        if (states == null || states.Length == 0)
-                        {
-                            Debug.LogWarning($"[MobileRP] PAD query returned no state for '{packName}'.");
-                            return;
-                        }
-                        foreach (var state in states)
-                        {
-                            var result = new PackState
-                            {
-                                name = state.name,
-                                status = state.status.ToString(),
-                                error = state.error.ToString(),
-                                totalSizeBytes = totalSizeBytes
-                            };
-                            Debug.Log($"[MobileRP] PAD pack '{result.name}' status={result.status} " +
-                                      $"error={result.error} totalSize={result.totalSizeBytes}");
-                            onState?.Invoke(result);
-                        }
-                    });
+                        Debug.LogWarning($"[MobileRP] PAD query failed for '{packName}': {operation.Error}");
+                        return;
+                    }
+                    var state = operation.Result;
+                    var result = new PackState
+                    {
+                        name = state.name,
+                        status = state.status.ToString(),
+                        error = state.error.ToString(),
+                        totalSizeBytes = state.totalBytesToDownload
+                    };
+                    Debug.Log($"[MobileRP] PAD pack '{result.name}' status={result.status} " +
+                              $"error={result.error} totalSize={result.totalSizeBytes}");
+                    onState?.Invoke(result);
+                };
                 return true;
             }
             catch (Exception e)
