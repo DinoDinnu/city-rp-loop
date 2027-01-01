@@ -94,6 +94,16 @@ namespace MobileRP.City
             Debug.Log($"[MobileRP] RoadNetwork generated: {Network.segments.Count} segments, " +
                       $"{Network.crossings.Count} crossings, {Network.trafficLights.Count} light stubs " +
                       $"in {sw.ElapsedMilliseconds} ms (limit 2000 ms).");
+
+            // Build visual meshes from the network
+            var builder = GetComponent<RoadMeshBuilder>();
+            if (builder == null) builder = gameObject.AddComponent<RoadMeshBuilder>();
+            builder.mapGenerator = this;
+            if (builder.roadMaterial == null)
+            {
+                builder.roadMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            }
+            builder.Build();
         }
     }
 }
