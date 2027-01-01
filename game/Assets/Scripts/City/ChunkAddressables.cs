@@ -113,11 +113,19 @@ namespace MobileRP.City
                     if (_pooledChunks.TryGetValue(oldestKey, out var oldestHandle))
                     {
                         _pooledChunks.Remove(oldestKey);
-                        Addressables.UnloadSceneAsync(oldestHandle);
-                        Debug.Log($"[MobileRP] Evicted pooled chunk {oldestKey} (pool size: {_pooledChunks.Count})");
+                        StartCoroutine(UnloadAndReleaseHandle(oldestHandle, oldestKey));
                     }
                 }
             }
+        }
+
+        private IEnumerator UnloadAndReleaseHandle(AsyncOperationHandle<SceneInstance> handle, string key)
+        {
+            var unloadOp = Addressables.UnloadSceneAsync(handle);
+            yield return unloadOp;
+            Addressables.Release(unloadOp);
+            Addressables.Release(handle);
+            Debug.Log($"[MobileRP] Evicted and released pooled chunk {key}");
         }
 
         /// <summary>
