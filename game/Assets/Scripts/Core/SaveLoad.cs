@@ -1,11 +1,13 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace MobileRP.Core
 {
     /// <summary>
-    /// Lightweight save/load for player state: position, wallet, stats.
-    /// Uses PlayerPrefs for minimal overhead (<1 MB). Provides autosave timer.
-    /// All methods are standalone - no dependencies on other systems.
+    /// Lightweight save/load for player state: position, wallet, stats, relationships,
+    /// HUD presets, character identity, job progress, reputation, wanted level, current job, NPC memory.
+    /// Uses PlayerPrefs with JSON serialization for minimal overhead (<1 MB). Provides autosave timer.
+    /// Depends on Relationships, HUDPresets, PlayerIdentity, JobManager, WantedSystem, NPCMemory singletons.
     /// </summary>
     public static class SaveLoad
     {
@@ -16,6 +18,18 @@ namespace MobileRP.Core
         private const string HungerKey = "MobileRP_Hunger";
         private const string EnergyKey = "MobileRP_Energy";
         private const string HealthKey = "MobileRP_Health";
+        
+        // Extended save keys
+        private const string RelationshipsKey = "MobileRP_Relationships";
+        private const string HudPresetsKey = "MobileRP_HudPresets";
+        private const string ActiveHudPresetKey = "MobileRP_ActiveHudPreset";
+        private const string CharacterIdentityKey = "MobileRP_CharacterIdentity";
+        private const string JobProgressKey = "MobileRP_JobProgress";
+        private const string ReputationKey = "MobileRP_Reputation";
+        private const string WantedLevelKey = "MobileRP_WantedLevel";
+        private const string CurrentJobKey = "MobileRP_CurrentJob";
+        private const string NpcMemoryKey = "MobileRP_NpcMemory";
+        
         private const float AutosaveIntervalSeconds = 60f; // 1 minute
 
         private static float _lastAutosaveTime;
@@ -24,7 +38,7 @@ namespace MobileRP.Core
         public static void Initialize()
         { _lastAutosaveTime = Time.unscaledTime; }
 
-        /// <summary>Call each frame; autosaves when interval elapses.</summary>
+        /// <summary>Call each frame; autosaves when interval elapses (prevents per-frame I/O on low-end devices).</summary>
         public static void UpdateAutosave()
         {
             if (Time.unscaledTime - _lastAutosaveTime >= AutosaveIntervalSeconds)
@@ -34,31 +48,55 @@ namespace MobileRP.Core
             }
         }
 
-        /// <summary>Timestamp-only autosave; gameplay systems save their data explicitly.</summary>
+        /// <summary>Full autosave: writes all extended data from live systems.</summary>
         public static void SaveAll()
         {
+            SaveRelationships();
+            SaveHudPresets();
+            SaveCharacterIdentity();
+            SaveJobProgress();
+            SaveReputation();
+            SaveWantedLevel();
+            SaveCurrentJob();
+            SaveNpcMemory();
             PlayerPrefs.SetFloat(LastSaveKey, Time.unscaledTime);
             PlayerPrefs.Save();
             Debug.Log("[MobileRP] SaveLoad: Autosave checkpoint recorded.");
         }
 
-        /// <summary>Saves position, wallet, and stats via explicit parameters.</summary>
+        /// <summary>Saves position, wallet, stats, and all extended data via explicit parameters.</summary>
         public static void SaveAll(Vector3 position, Quaternion rotation, int wallet, float hunger, float energy, float health)
         {
             SavePosition(position, rotation);
             SaveWallet(wallet);
             SaveStats(hunger, energy, health);
+            SaveRelationships();
+            SaveHudPresets();
+            SaveCharacterIdentity();
+            SaveJobProgress();
+            SaveReputation();
+            SaveWantedLevel();
+            SaveCurrentJob();
+            SaveNpcMemory();
             PlayerPrefs.SetFloat(LastSaveKey, Time.unscaledTime);
             PlayerPrefs.Save();
             Debug.Log("[MobileRP] SaveLoad: Full save completed.");
         }
 
-        /// <summary>Loads position, wallet, and stats via out parameters. Returns true if position data exists.</summary>
+        /// <summary>Loads position, wallet, stats, and all extended data via out parameters. Returns true if position data exists.</summary>
         public static bool LoadAll(out Vector3 position, out Quaternion rotation, out int wallet, out float hunger, out float energy, out float health)
         {
             bool hasPos = LoadPosition(out position, out rotation);
             wallet = LoadWallet();
             LoadStats(out hunger, out energy, out health);
+            LoadRelationships();
+            LoadHudPresets();
+            LoadCharacterIdentity();
+            LoadJobProgress();
+            LoadReputation();
+            LoadWantedLevel();
+            LoadCurrentJob();
+            LoadNpcMemory();
             Debug.Log("[MobileRP] SaveLoad: Full load completed.");
             return hasPos;
         }
@@ -145,6 +183,297 @@ namespace MobileRP.Core
             hunger = PlayerPrefs.GetFloat(HungerKey, 100f);
             energy = PlayerPrefs.GetFloat(EnergyKey, 100f);
             health = PlayerPrefs.GetFloat(HealthKey, 100f);
+        }
+
+        // ===== Extended Save/Load Methods =====
+
+        [System.Serializable]
+        private class RelationshipsData
+        {
+            public int[] npcIds;
+            public float[] values;
+        }
+
+        [System.Serializable]
+        private class HudPresetsData
+        {
+            public string[] presetsJson;
+            public int activePresetIndex;
+        }
+
+        [System.Serializable]
+        private class CharacterIdentityData
+        {
+            public string characterName;
+            public string backstory;
+            public int voiceIndex;
+            public int appearanceIndex;
+        }
+
+        [System.Serializable]
+        private class JobProgressData
+        {
+            public string currentJobId;
+            public int progress;
+            public string[] completedJobIds;
+        }
+
+        [System.Serializable]
+        private class ReputationData
+        {
+            public float overallReputation;
+            public string[] factionKeys;
+            public float[] factionValues;
+        }
+
+        [System.Serializable]
+        private class WantedLevelData
+        {
+            public int level;
+            public float cooldownTimer;
+        }
+
+        [System.Serializable]
+        private class CurrentJobData
+        {
+            public string jobType;
+            public string jobDataJson;
+        }
+
+        [System.Serializable]
+        private class NpcMemoryData
+        {
+            public int[] npcIds;
+            public string[] memoryJsons;
+        }
+
+        /// <summary>Saves relationships from Relationships system. Caps at 100 entries to limit save size.</summary>
+        public static void SaveRelationships()
+        {
+            var relationships = Relationships.Instance;
+            if (relationships == null) return;
+            var data = new RelationshipsData();
+            var dict = relationships.GetAllRelationships();
+            if (dict == null) return;
+            int count = Mathf.Min(dict.Count, 100);
+            data.npcIds = new int[count];
+            data.values = new float[count];
+            int i = 0;
+            foreach (var kvp in dict)
+            {
+                if (i >= count) break;
+                data.npcIds[i] = kvp.Key;
+                data.values[i] = kvp.Value;
+                i++;
+            }
+            PlayerPrefs.SetString(RelationshipsKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads relationships into Relationships system.</summary>
+        public static void LoadRelationships()
+        {
+            if (!PlayerPrefs.HasKey(RelationshipsKey)) return;
+            var json = PlayerPrefs.GetString(RelationshipsKey);
+            var data = JsonUtility.FromJson<RelationshipsData>(json);
+            var relationships = Relationships.Instance;
+            if (relationships == null) return;
+            for (int i = 0; i < data.npcIds.Length; i++)
+            {
+                relationships.SetRelationship(data.npcIds[i], data.values[i]);
+            }
+        }
+
+        /// <summary>Saves HUD presets from HUDPresets system.</summary>
+        public static void SaveHudPresets()
+        {
+            var hudPresets = HUDPresets.Instance;
+            if (hudPresets == null) return;
+            var data = new HudPresetsData
+            {
+                presetsJson = hudPresets.GetAllPresetsJson(),
+                activePresetIndex = hudPresets.ActivePresetIndex
+            };
+            PlayerPrefs.SetString(HudPresetsKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads HUD presets into HUDPresets system.</summary>
+        public static void LoadHudPresets()
+        {
+            if (!PlayerPrefs.HasKey(HudPresetsKey)) return;
+            var json = PlayerPrefs.GetString(HudPresetsKey);
+            var data = JsonUtility.FromJson<HudPresetsData>(json);
+            var hudPresets = HUDPresets.Instance;
+            if (hudPresets == null) return;
+            hudPresets.LoadPresetsFromJson(data.presetsJson);
+            hudPresets.SetActivePreset(data.activePresetIndex);
+        }
+
+        /// <summary>Saves character identity from PlayerIdentity system.</summary>
+        public static void SaveCharacterIdentity()
+        {
+            var identity = PlayerIdentity.Instance;
+            if (identity == null) return;
+            var data = new CharacterIdentityData
+            {
+                characterName = identity.CharacterName,
+                backstory = identity.Backstory,
+                voiceIndex = identity.VoiceIndex,
+                appearanceIndex = identity.AppearanceIndex
+            };
+            PlayerPrefs.SetString(CharacterIdentityKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads character identity into PlayerIdentity system.</summary>
+        public static void LoadCharacterIdentity()
+        {
+            if (!PlayerPrefs.HasKey(CharacterIdentityKey)) return;
+            var json = PlayerPrefs.GetString(CharacterIdentityKey);
+            var data = JsonUtility.FromJson<CharacterIdentityData>(json);
+            var identity = PlayerIdentity.Instance;
+            if (identity == null) return;
+            identity.CharacterName = data.characterName;
+            identity.Backstory = data.backstory;
+            identity.VoiceIndex = data.voiceIndex;
+            identity.AppearanceIndex = data.appearanceIndex;
+        }
+
+        /// <summary>Saves job progress from JobManager system.</summary>
+        public static void SaveJobProgress()
+        {
+            var jobManager = JobManager.Instance;
+            if (jobManager == null) return;
+            var data = new JobProgressData
+            {
+                currentJobId = jobManager.CurrentJobId,
+                progress = jobManager.CurrentJobProgress,
+                completedJobIds = jobManager.CompletedJobIds
+            };
+            PlayerPrefs.SetString(JobProgressKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads job progress into JobManager system.</summary>
+        public static void LoadJobProgress()
+        {
+            if (!PlayerPrefs.HasKey(JobProgressKey)) return;
+            var json = PlayerPrefs.GetString(JobProgressKey);
+            var data = JsonUtility.FromJson<JobProgressData>(json);
+            var jobManager = JobManager.Instance;
+            if (jobManager == null) return;
+            jobManager.CurrentJobId = data.currentJobId;
+            jobManager.CurrentJobProgress = data.progress;
+            jobManager.CompletedJobIds = data.completedJobIds;
+        }
+
+        /// <summary>Saves reputation from reputation system.</summary>
+        public static void SaveReputation()
+        {
+            var wanted = WantedSystem.Instance;
+            if (wanted == null) return;
+            var data = new ReputationData
+            {
+                overallReputation = wanted.Reputation,
+                factionKeys = new string[0],
+                factionValues = new float[0]
+            };
+            PlayerPrefs.SetString(ReputationKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads reputation into reputation system.</summary>
+        public static void LoadReputation()
+        {
+            if (!PlayerPrefs.HasKey(ReputationKey)) return;
+            var json = PlayerPrefs.GetString(ReputationKey);
+            var data = JsonUtility.FromJson<ReputationData>(json);
+            var wanted = WantedSystem.Instance;
+            if (wanted == null) return;
+            wanted.Reputation = data.overallReputation;
+        }
+
+        /// <summary>Saves wanted level from WantedSystem.</summary>
+        public static void SaveWantedLevel()
+        {
+            var wanted = WantedSystem.Instance;
+            if (wanted == null) return;
+            var data = new WantedLevelData
+            {
+                level = wanted.CurrentWantedLevel,
+                cooldownTimer = wanted.WantedCooldownTimer
+            };
+            PlayerPrefs.SetString(WantedLevelKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads wanted level into WantedSystem.</summary>
+        public static void LoadWantedLevel()
+        {
+            if (!PlayerPrefs.HasKey(WantedLevelKey)) return;
+            var json = PlayerPrefs.GetString(WantedLevelKey);
+            var data = JsonUtility.FromJson<WantedLevelData>(json);
+            var wanted = WantedSystem.Instance;
+            if (wanted == null) return;
+            wanted.CurrentWantedLevel = data.level;
+            wanted.WantedCooldownTimer = data.cooldownTimer;
+        }
+
+        /// <summary>Saves current job from JobManager.</summary>
+        public static void SaveCurrentJob()
+        {
+            var jobManager = JobManager.Instance;
+            if (jobManager == null) return;
+            var data = new CurrentJobData
+            {
+                jobType = jobManager.ActiveJobType,
+                jobDataJson = jobManager.GetActiveJobDataJson()
+            };
+            PlayerPrefs.SetString(CurrentJobKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads current job into JobManager.</summary>
+        public static void LoadCurrentJob()
+        {
+            if (!PlayerPrefs.HasKey(CurrentJobKey)) return;
+            var json = PlayerPrefs.GetString(CurrentJobKey);
+            var data = JsonUtility.FromJson<CurrentJobData>(json);
+            var jobManager = JobManager.Instance;
+            if (jobManager == null) return;
+            jobManager.SetActiveJob(data.jobType, data.jobDataJson);
+        }
+
+        /// <summary>Saves NPC memory from NPCMemory system. Caps at 50 entries and truncates each memory JSON to 2 KB to limit save size.</summary>
+        public static void SaveNpcMemory()
+        {
+            var npcMemory = NPCMemory.Instance;
+            if (npcMemory == null) return;
+            var data = new NpcMemoryData();
+            var memories = npcMemory.GetAllMemories();
+            if (memories == null) return;
+            int count = Mathf.Min(memories.Count, 50);
+            data.npcIds = new int[count];
+            data.memoryJsons = new string[count];
+            int i = 0;
+            foreach (var kvp in memories)
+            {
+                if (i >= count) break;
+                data.npcIds[i] = kvp.Key;
+                string json = kvp.Value;
+                if (json.Length > 2048) json = json.Substring(0, 2048);
+                data.memoryJsons[i] = json;
+                i++;
+            }
+            PlayerPrefs.SetString(NpcMemoryKey, JsonUtility.ToJson(data));
+        }
+
+        /// <summary>Loads NPC memory into NPCMemory system.</summary>
+        public static void LoadNpcMemory()
+        {
+            if (!PlayerPrefs.HasKey(NpcMemoryKey)) return;
+            var json = PlayerPrefs.GetString(NpcMemoryKey);
+            var data = JsonUtility.FromJson<NpcMemoryData>(json);
+            var npcMemory = NPCMemory.Instance;
+            if (npcMemory == null) return;
+            for (int i = 0; i < data.npcIds.Length; i++)
+            {
+                npcMemory.SetMemory(data.npcIds[i], data.memoryJsons[i]);
+            }
         }
     }
 }
