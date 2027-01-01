@@ -28,16 +28,30 @@ namespace MobileRP.UI
         private void Awake()
         {
             _current = SettingsSave.Load();
+
+            // Null-guard all UI references before use
+            if (panelRoot == null)
+            {
+                Debug.LogWarning("[SettingsMenu] panelRoot is not assigned in Inspector.");
+                return;
+            }
+            if (graphicsDropdown == null) Debug.LogWarning("[SettingsMenu] graphicsDropdown is not assigned.");
+            if (languageDropdown == null) Debug.LogWarning("[SettingsMenu] languageDropdown is not assigned.");
+            if (contentDropdown == null) Debug.LogWarning("[SettingsMenu] contentDropdown is not assigned.");
+            if (closeButton == null) Debug.LogWarning("[SettingsMenu] closeButton is not assigned.");
+            if (saveButton == null) Debug.LogWarning("[SettingsMenu] saveButton is not assigned.");
+            if (audioButton == null) Debug.LogWarning("[SettingsMenu] audioButton is not assigned.");
+
             SetupDropdowns();
             ApplySettings(_current);
             panelRoot.SetActive(false);
             if (audioPanel != null) audioPanel.Close();
 
-            closeButton.onClick.AddListener(Close);
-            saveButton.onClick.AddListener(SaveAndClose);
-            graphicsDropdown.onValueChanged.AddListener(OnGraphicsChanged);
-            languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
-            contentDropdown.onValueChanged.AddListener(OnContentChanged);
+            if (closeButton != null) closeButton.onClick.AddListener(Close);
+            if (saveButton != null) saveButton.onClick.AddListener(SaveAndClose);
+            if (graphicsDropdown != null) graphicsDropdown.onValueChanged.AddListener(OnGraphicsChanged);
+            if (languageDropdown != null) languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
+            if (contentDropdown != null) contentDropdown.onValueChanged.AddListener(OnContentChanged);
             if (audioButton != null) audioButton.onClick.AddListener(OpenAudio);
         }
 
