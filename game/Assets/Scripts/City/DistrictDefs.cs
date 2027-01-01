@@ -12,7 +12,11 @@ namespace MobileRP.City
         public enum PropKind
         {
             ChaiStall, MarketStall, Shop, FlyoverPillar,
-            House, ApartmentBlock, BoundaryWall, Tree, StreetLight, InteriorMarker
+            House, ApartmentBlock, BoundaryWall, Tree, StreetLight, InteriorMarker,
+            // Docks props
+            Warehouse, Crane, ShippingContainer, DockLight, Bollard,
+            // Beach props
+            BeachShack, PalmTree, LifeguardTower, BeachUmbrella, FishingBoat
         }
 
         public struct PropDef
