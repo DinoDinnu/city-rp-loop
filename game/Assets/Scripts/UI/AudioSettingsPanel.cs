@@ -36,9 +36,13 @@ namespace MobileRP.UI
 
         private void Awake()
         {
+            panelRoot.SetActive(false);
+        }
+
+        private void Start()
+        {
             _audio = MobileRP.Audio.AudioSettings.Instance;
             _data = SettingsSave.Load();
-            panelRoot.SetActive(false);
             if (_audio == null)
             {
                 Debug.LogWarning("[MobileRP] AudioSettings instance not found; audio panel will not function.");
