@@ -30,3 +30,10 @@ MonoBehaviour:
   m_ReflectionProbeBoxProjection: 0
   m_ShadowDistance: 0
   m_TransparentTeethAndEyes: 0
+  m_SupportsTerrainHoles: 0
+  m_SupportsDecals: 0
+  m_ColorGradingMode: 0
+  m_ColorGradingLutSize: 16
+  m_ShaderVariantLogLevel: 0
+  m_ShaderStrippingMode: 1
+  m_RenderingPathType: 0
