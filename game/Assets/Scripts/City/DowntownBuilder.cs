@@ -107,7 +107,8 @@ namespace MobileRP.City
         private void ApplyColor(GameObject go, Color c)
         {
             var r = go.GetComponent<Renderer>();
-            if (propMaterial != null) r.sharedMaterial = propMaterial;
+            // Use factory to ensure URP Lit material with _BaseColor
+            PropMaterialFactory.ApplyToRenderer(r);
             // Property block keeps props batchable: no material instantiation.
             _mpb.SetColor(ColorId, c);
             r.SetPropertyBlock(_mpb);
