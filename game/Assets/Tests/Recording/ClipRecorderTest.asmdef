@@ -1,0 +1,14 @@
+{
+  "name": "MobileRP.Recording.Tests",
+  "references": [
+    "MobileRP.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor",
+    "Standalone",
+    "Android"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
