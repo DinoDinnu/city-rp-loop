@@ -3,8 +3,8 @@ using UnityEngine;
 namespace MobileRP.Player
 {
     /// <summary>
-    /// Simple capsule player moved by TouchInput. CharacterController-free
-    /// (cheaper on low-end); a small sphere-cast keeps the capsule above ground.
+    /// Simple capsule player moved by TouchInput using CharacterController.
+    /// A small sphere-cast keeps the capsule above ground.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
