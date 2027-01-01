@@ -12,6 +12,7 @@ namespace MobileRP.UI
     {
         [Header("UI References")]
         [SerializeField] private GameObject panelRoot;
+        [SerializeField] private Button backdropButton;
         [SerializeField] private TMP_Dropdown graphicsDropdown;
         [SerializeField] private TMP_Dropdown languageDropdown;
         [SerializeField] private TMP_Dropdown contentDropdown;
@@ -25,8 +26,19 @@ namespace MobileRP.UI
         private SettingsData _current;
         private bool _isOpen;
 
+        private static SettingsMenu _instance;
+        public static SettingsMenu Instance => _instance;
+
         private void Awake()
         {
+            // Singleton setup with duplicate guard
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            _instance = this;
+
             _current = SettingsSave.Load();
 
             // Null-guard all UI references before use
@@ -48,6 +60,7 @@ namespace MobileRP.UI
             if (audioPanel != null) audioPanel.Close();
 
             if (closeButton != null) closeButton.onClick.AddListener(Close);
+            if (backdropButton != null) backdropButton.onClick.AddListener(Close);
             if (saveButton != null) saveButton.onClick.AddListener(SaveAndClose);
             if (graphicsDropdown != null) graphicsDropdown.onValueChanged.AddListener(OnGraphicsChanged);
             if (languageDropdown != null) languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
@@ -75,6 +88,11 @@ namespace MobileRP.UI
 
         public void Toggle()
         {
+            if (panelRoot == null)
+            {
+                Debug.LogWarning("[SettingsMenu] Toggle called but panelRoot is null.");
+                return;
+            }
             if (_isOpen) Close();
             else Open();
         }
@@ -125,6 +143,11 @@ namespace MobileRP.UI
         private void OpenAudio()
         {
             if (audioPanel != null) audioPanel.Open();
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
         }
     }
 }
