@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.IO;
 using UnityEngine;
+using UnityEngine.Profiling;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
 using UnityEngine.PlayAssetDelivery;
@@ -19,6 +21,8 @@ namespace MobileRP.Core
     /// on-demand PAD packs; this component queries pack status at runtime via
     /// the AndroidAssetPacks API and logs results so CI can verify the AAB
     /// contains the test pack. Base AAB stays under 200 MB.
+    /// Also performs one-time performance logging (AAB size, frame time, memory)
+    /// for acceptance test 002.
     /// </summary>
     public sealed class PADSetup : MonoBehaviour
     {
@@ -32,9 +36,16 @@ namespace MobileRP.Core
             public ulong totalSizeBytes;
         }
 
+        private static bool _performanceLogged = false;
+
         private void Start()
         {
             StartCoroutine(LogPackStatusRoutine(TestPackName));
+            if (!_performanceLogged)
+            {
+                _performanceLogged = true;
+                StartCoroutine(LogPerformanceRoutine());
+            }
         }
 
         /// <summary>
