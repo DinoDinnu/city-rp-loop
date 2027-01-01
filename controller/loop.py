@@ -134,6 +134,7 @@ class Config:
         return cls(
             root=root,
             base_url=os.environ.get("NVIDIA_BASE_URL", DEFAULT_BASE_URL).rstrip("/"),
+            max_requests_per_minute=int(os.environ.get("LOOP_MAX_REQUESTS_PER_MINUTE", str(MAX_REQUESTS_PER_MINUTE))),
             max_runtime_seconds=int(os.environ.get("LOOP_MAX_RUNTIME_SECONDS", DEFAULT_MAX_RUNTIME_SECONDS)),
             heartbeat_seconds=float(os.environ.get("LOOP_HEARTBEAT_SECONDS", DEFAULT_HEARTBEAT_SECONDS)),
             build_timeout_seconds=int(os.environ.get("LOOP_BUILD_TIMEOUT_SECONDS", DEFAULT_BUILD_TIMEOUT_SECONDS)),
