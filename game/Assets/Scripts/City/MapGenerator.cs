@@ -59,7 +59,44 @@ namespace MobileRP.City
                 for (int j = 0; j < rows; j++)
                 {
                     var pos = new Vector2(-half + i * blockSize, -half + j * blockSize);
-                    Network.crossings.Add(new RoadNetwork.Crossing { pos = pos, rotationDeg = 0f });
+                    // Compute crossing rotation from road segments that pass through this intersection.
+                    // Use vector averaging with folding (opposite directions cancel) so the crossing
+                    // aligns with the dominant road line instead of skewing diagonal.
+                    Vector2 sumDir = Vector2.zero;
+                    foreach (var seg in Network.segments)
+                    {
+                        // Vertical segment (constant x)
+                        if (Mathf.Approximately(seg.a.x, seg.b.x) && Mathf.Approximately(seg.a.x, pos.x))
+                        {
+                            float minZ = Mathf.Min(seg.a.y, seg.b.y);
+                            float maxZ = Mathf.Max(seg.a.y, seg.b.y);
+                            if (pos.y >= minZ - 0.01f && pos.y <= maxZ + 0.01f)
+                            {
+                                Vector2 dir = (seg.b - seg.a).normalized;
+                                // Fold opposite directions: map to upper half-plane (y > 0, or y == 0 && x > 0)
+                                if (dir.y < 0f || (Mathf.Approximately(dir.y, 0f) && dir.x < 0f))
+                                    dir = -dir;
+                                sumDir += dir;
+                            }
+                        }
+                        // Horizontal segment (constant z)
+                        else if (Mathf.Approximately(seg.a.y, seg.b.y) && Mathf.Approximately(seg.a.y, pos.y))
+                        {
+                            float minX = Mathf.Min(seg.a.x, seg.b.x);
+                            float maxX = Mathf.Max(seg.a.x, seg.b.x);
+                            if (pos.x >= minX - 0.01f && pos.x <= maxX + 0.01f)
+                            {
+                                Vector2 dir = (seg.b - seg.a).normalized;
+                                if (dir.y < 0f || (Mathf.Approximately(dir.y, 0f) && dir.x < 0f))
+                                    dir = -dir;
+                                sumDir += dir;
+                            }
+                        }
+                    }
+                    float rotationDeg = 0f;
+                    if (sumDir.sqrMagnitude > 1e-6f)
+                        rotationDeg = Mathf.Atan2(sumDir.x, sumDir.y) * Mathf.Rad2Deg; // angle from +Y (north)
+                    Network.crossings.Add(new RoadNetwork.Crossing { pos = pos, rotationDeg = rotationDeg });
                     if (i % 2 == 0 && j % 2 == 0)
                         Network.trafficLights.Add(new RoadNetwork.TrafficLightStub
                         { pos = pos, phase = (i + j) % 2 });
