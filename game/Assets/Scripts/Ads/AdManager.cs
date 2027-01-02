@@ -1,6 +1,8 @@
 using UnityEngine;
 using System;
+#if MRP_ADMOB
 using GoogleMobileAds.Api;
+#endif
 using MobileRP.Core;
 
 namespace MobileRP.Ads
@@ -46,12 +48,19 @@ namespace MobileRP.Ads
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
+#if MRP_ADMOB
             // Initialize AdMob SDK (app ID read from AndroidManifest.xml)
             MobileAds.Initialize((InitializationStatus initStatus) =>
             {
                 _initialized = true;
                 Debug.Log("[MobileRP] AdMob initialized.");
             });
+#else
+            // The Google Mobile Ads package is not installed in this project.
+            // Guarded so the game still compiles and runs without ads.
+            _initialized = false;
+            Debug.Log("[MobileRP] AdMob disabled: install the Google Mobile Ads Unity package and define MRP_ADMOB to enable ads.");
+#endif
         }
 
         /// <summary>
@@ -71,6 +80,10 @@ namespace MobileRP.Ads
                 Debug.LogWarning("[MobileRP] Interstitial ad unit ID not set in Inspector.");
                 return false;
             }
+#if !MRP_ADMOB
+            Debug.Log("[MobileRP] Ads skipped: Google Mobile Ads package not installed.");
+            return false;
+#else
 
             _onAdClosed = onClosed;
             _isAdShowing = true;
@@ -103,6 +116,7 @@ namespace MobileRP.Ads
             });
 
             return true;
+#endif
         }
 
         private void OnAdClosed()
