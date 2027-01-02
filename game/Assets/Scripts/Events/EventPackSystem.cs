@@ -93,7 +93,7 @@ namespace MobileRP.Events
         public void EnableEvent(string eventId)
         {
             var def = Array.Find(_eventPacks, p => p.eventId == eventId);
-            if (def == null) { Debug.LogWarning($"[EventPackSystem] Unknown event: {eventId}"); return; }
+            if (def == null) { UnityEngine.Debug.LogWarning($"[EventPackSystem] Unknown event: {eventId}"); return; }
             if (_activeEvents.Contains(eventId)) return;
 
             if (!string.IsNullOrEmpty(def.padPackName))
@@ -105,7 +105,7 @@ namespace MobileRP.Events
                 _activeEvents.Add(eventId);
                 OnEventToggled?.Invoke(eventId, true);
                 ApplyOfflineFallback(def);
-                Debug.Log($"[EventPackSystem] Event enabled (offline): {eventId}");
+                UnityEngine.Debug.Log($"[EventPackSystem] Event enabled (offline): {eventId}");
             }
         }
 
@@ -118,7 +118,7 @@ namespace MobileRP.Events
             {
                 _activeEvents.Add(def.eventId);
                 OnEventToggled?.Invoke(def.eventId, true);
-                Debug.Log($"[EventPackSystem] Event enabled (PAD): {def.eventId}");
+                UnityEngine.Debug.Log($"[EventPackSystem] Event enabled (PAD): {def.eventId}");
             }
             else
             {
@@ -126,7 +126,7 @@ namespace MobileRP.Events
                 _activeEvents.Add(def.eventId);
                 OnEventToggled?.Invoke(def.eventId, true);
                 ApplyOfflineFallback(def);
-                Debug.Log($"[EventPackSystem] Event enabled (offline fallback): {def.eventId}");
+                UnityEngine.Debug.Log($"[EventPackSystem] Event enabled (offline fallback): {def.eventId}");
             }
         }
 
@@ -146,7 +146,7 @@ namespace MobileRP.Events
             {
                 RevertOfflineFallback(eventId);
             }
-            Debug.Log($"[EventPackSystem] Event disabled: {eventId}");
+            UnityEngine.Debug.Log($"[EventPackSystem] Event disabled: {eventId}");
         }
 
         private IEnumerator LoadPadPackRoutine(EventPackDef def)
@@ -158,7 +158,7 @@ namespace MobileRP.Events
             
             if (sizeHandle.Status != AsyncOperationStatus.Succeeded)
             {
-                Debug.LogWarning($"[EventPackSystem] Failed to get download size for {contentKey}: {sizeHandle.OperationException}");
+                UnityEngine.Debug.LogWarning($"[EventPackSystem] Failed to get download size for {contentKey}: {sizeHandle.OperationException}");
                 Addressables.Release(sizeHandle);
                 yield break;
             }
@@ -174,7 +174,7 @@ namespace MobileRP.Events
                 
                 if (downloadHandle.Status != AsyncOperationStatus.Succeeded)
                 {
-                    Debug.LogWarning($"[EventPackSystem] Failed to download {contentKey}: {downloadHandle.OperationException}");
+                    UnityEngine.Debug.LogWarning($"[EventPackSystem] Failed to download {contentKey}: {downloadHandle.OperationException}");
                     Addressables.Release(downloadHandle);
                     yield break;
                 }
@@ -202,11 +202,11 @@ namespace MobileRP.Events
                 };
                 _loadedPacks[def.eventId] = runtime;
                 ApplyPackContent(runtime);
-                Debug.Log($"[EventPackSystem] Loaded PAD pack content for {def.eventId}");
+                UnityEngine.Debug.Log($"[EventPackSystem] Loaded PAD pack content for {def.eventId}");
             }
             else
             {
-                Debug.LogWarning($"[EventPackSystem] Failed to load event content {contentKey}: {handle.OperationException}");
+                UnityEngine.Debug.LogWarning($"[EventPackSystem] Failed to load event content {contentKey}: {handle.OperationException}");
                 Addressables.Release(handle);
                 // Do not apply fallback here; caller will handle it
             }
@@ -239,7 +239,7 @@ namespace MobileRP.Events
             // For the infrastructure, we just log the intent.
             if (def.npcLineOverrideKey != null && def.npcLineOverrideKey.Length > 0)
             {
-                Debug.Log($"[EventPackSystem] NPC line override for {def.eventId}: {def.npcLineOverrideKey.Length} lines");
+                UnityEngine.Debug.Log($"[EventPackSystem] NPC line override for {def.eventId}: {def.npcLineOverrideKey.Length} lines");
             }
         }
 
@@ -249,7 +249,7 @@ namespace MobileRP.Events
             // - Simple particle effect (e.g., diyas for Diwali)
             // - A few NPC bark lines in Resources/Events/{eventId}_fallback.json
             // - Weather hint (e.g., higher rain chance during monsoon)
-            Debug.Log($"[EventPackSystem] Applying offline fallback for {def.eventId}");
+            UnityEngine.Debug.Log($"[EventPackSystem] Applying offline fallback for {def.eventId}");
             if (def.forceWeather != Weather.WeatherType.Clear && _weather != null)
             {
                 _weather.ForceWeather(def.forceWeather, def.weatherDuration);
@@ -258,14 +258,14 @@ namespace MobileRP.Events
             var fallbackAsset = Resources.Load<TextAsset>($"Events/{def.eventId}_fallback");
             if (fallbackAsset != null)
             {
-                Debug.Log($"[EventPackSystem] Loaded offline fallback lines for {def.eventId}");
+                UnityEngine.Debug.Log($"[EventPackSystem] Loaded offline fallback lines for {def.eventId}");
                 // Parse and apply to NPCSpeechStub pool
             }
         }
 
         private void RevertOfflineFallback(string eventId)
         {
-            Debug.Log($"[EventPackSystem] Reverting offline fallback for {eventId}");
+            UnityEngine.Debug.Log($"[EventPackSystem] Reverting offline fallback for {eventId}");
             if (_weather != null && !AnyActiveEventForcesWeather())
             {
                 _weather.ForceWeather(Weather.WeatherType.Clear);
@@ -357,3 +357,4 @@ namespace MobileRP.Events
         public void Retract() { gameObject.SetActive(false); }
     }
 }
+

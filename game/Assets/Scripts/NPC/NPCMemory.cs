@@ -64,7 +64,7 @@ namespace MobileRP.NPC
             if (_memories.Count > maxMemories)
                 _memories.RemoveAt(_memories.Count - 1);
 
-            Debug.Log($"[MobileRP] NPC {_npcData?.npcId} remembers: {eventType} (impact {impact})");
+            UnityEngine.Debug.Log($"[MobileRP] NPC {_npcData?.npcId} remembers: {eventType} (impact {impact})");
         }
 
         /// <summary>Get the most recent memory of a specific type, or null.</summary>
@@ -148,7 +148,8 @@ namespace MobileRP.NPC
             if (_memories.Count > maxMemories)
                 _memories.RemoveAt(_memories.Count - 1);
 
-            Debug.Log($"[MobileRP] NPC {_npcData?.npcId} heard gossip: {entry.eventType}");
+            UnityEngine.Debug.Log($"[MobileRP] NPC {_npcData?.npcId} heard gossip: {entry.eventType}");
         }
     }
 }
+

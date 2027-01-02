@@ -68,7 +68,7 @@ namespace MobileRP.Vehicles
             if (_playerCtrl != null) _playerCtrl.enabled = false;
             car.SetDriven(true, _input);
             if (_cam != null) { _cam.target = car.transform; _cam.SetDistance(7f); }
-            Debug.Log("[MobileRP] Entered car.");
+            UnityEngine.Debug.Log("[MobileRP] Entered car.");
         }
 
         private void Exit()
@@ -79,9 +79,10 @@ namespace MobileRP.Vehicles
             player.position = car.transform.position -
                               car.transform.right * exitOffset + Vector3.up * 0.5f;
             if (_cam != null) { _cam.target = player; _cam.SetDistance(5f); }
-            Debug.Log("[MobileRP] Exited car.");
+            UnityEngine.Debug.Log("[MobileRP] Exited car.");
         }
 
         // OnGUI removed - now handled by EnterExitPromptButton UI component
     }
 }
+

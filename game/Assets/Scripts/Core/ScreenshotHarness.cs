@@ -53,7 +53,7 @@ namespace MobileRP.Core
             rt.Release();
             Object.DestroyImmediate(tex);
 
-            Debug.Log($"[MobileRP] Screenshot saved: {path}");
+            UnityEngine.Debug.Log($"[MobileRP] Screenshot saved: {path}");
         }
 
         /// <summary>
@@ -120,10 +120,10 @@ namespace MobileRP.Core
             float avgFrameTime = sum / _frameTimes.Count;
             float peakMemoryMB = _peakMemory / (1024f * 1024f);
 
-            Debug.Log($"[MobileRP] Performance Test Results:");
-            Debug.Log($"  Average Frame Time: {avgFrameTime:F2} ms ({(1000f/avgFrameTime):F1} FPS)");
-            Debug.Log($"  Peak Memory: {peakMemoryMB:F2} MB");
-            Debug.Log($"  Frames Sampled: {_frameTimes.Count} over {TestDurationSeconds}s");
+            UnityEngine.Debug.Log($"[MobileRP] Performance Test Results:");
+            UnityEngine.Debug.Log($"  Average Frame Time: {avgFrameTime:F2} ms ({(1000f/avgFrameTime):F1} FPS)");
+            UnityEngine.Debug.Log($"  Peak Memory: {peakMemoryMB:F2} MB");
+            UnityEngine.Debug.Log($"  Frames Sampled: {_frameTimes.Count} over {TestDurationSeconds}s");
         }
     }
 }

@@ -154,10 +154,10 @@ namespace MobileRP.Home
         {
             _isActing = true;
             HidePrompts();
-            Debug.Log("[MobileRP] Sleeping...");
+            UnityEngine.Debug.Log("[MobileRP] Sleeping...");
             yield return new WaitForSeconds(actionDuration);
             _stats.ModifyEnergy(sleepEnergyRestore);
-            Debug.Log("[MobileRP] Slept. Energy restored.");
+            UnityEngine.Debug.Log("[MobileRP] Slept. Energy restored.");
             _isActing = false;
         }
 
@@ -165,10 +165,10 @@ namespace MobileRP.Home
         {
             _isActing = true;
             HidePrompts();
-            Debug.Log("[MobileRP] Eating...");
+            UnityEngine.Debug.Log("[MobileRP] Eating...");
             yield return new WaitForSeconds(actionDuration);
             _stats.ModifyHunger(eatHungerRestore);
-            Debug.Log("[MobileRP] Ate. Hunger restored.");
+            UnityEngine.Debug.Log("[MobileRP] Ate. Hunger restored.");
             _isActing = false;
         }
 
@@ -179,3 +179,4 @@ namespace MobileRP.Home
         }
     }
 }
+

@@ -85,7 +85,7 @@ namespace MobileRP.Vehicles
                 // Threshold-based logging: only log when tilt changes significantly
                 if (float.IsNaN(_lastLoggedTilt) || Mathf.Abs(tilt - _lastLoggedTilt) > 0.01f)
                 {
-                    Debug.Log($"[MobileRP] Tilt steering stub: acceleration.x = {tilt:F3} (inert until calibrated)");
+                    UnityEngine.Debug.Log($"[MobileRP] Tilt steering stub: acceleration.x = {tilt:F3} (inert until calibrated)");
                     _lastLoggedTilt = tilt;
                 }
                 // steer remains 0 until calibration is implemented

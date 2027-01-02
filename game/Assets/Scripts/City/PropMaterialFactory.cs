@@ -23,7 +23,7 @@ namespace MobileRP.City
             var shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null)
             {
-                Debug.LogWarning("[MobileRP] PropMaterialFactory: URP Lit shader not found. Props may render magenta. Ensure URP is installed and configured.");
+                UnityEngine.Debug.LogWarning("[MobileRP] PropMaterialFactory: URP Lit shader not found. Props may render magenta. Ensure URP is installed and configured.");
                 _sharedPropMaterial = new Material(Shader.Find("Standard")); // fallback
                 _sharedPropMaterial.name = "SharedPropMaterial_Fallback";
                 _sharedPropMaterial.enableInstancing = true;
@@ -51,17 +51,17 @@ namespace MobileRP.City
 
             if (mat == null)
             {
-                Debug.LogWarning("[MobileRP] PropMaterialFactory: Material is null.");
+                UnityEngine.Debug.LogWarning("[MobileRP] PropMaterialFactory: Material is null.");
                 return;
             }
 
             if (!mat.HasProperty("_BaseColor"))
             {
-                Debug.LogWarning("[MobileRP] PropMaterialFactory: Material '" + mat.name + "' uses shader '" + mat.shader.name + "' which lacks _BaseColor property. Props may render magenta/white. Expected URP Lit shader.");
+                UnityEngine.Debug.LogWarning("[MobileRP] PropMaterialFactory: Material '" + mat.name + "' uses shader '" + mat.shader.name + "' which lacks _BaseColor property. Props may render magenta/white. Expected URP Lit shader.");
             }
             else
             {
-                Debug.Log("[MobileRP] PropMaterialFactory: Material '" + mat.name + "' validated with _BaseColor on shader '" + mat.shader.name + "'.");
+                UnityEngine.Debug.Log("[MobileRP] PropMaterialFactory: Material '" + mat.name + "' validated with _BaseColor on shader '" + mat.shader.name + "'.");
             }
         }
 

@@ -83,7 +83,7 @@ namespace MobileRP.City
             {
                 loadCount = 0;
                 unloadCount = 0;
-                Debug.LogWarning("[MobileRP] Chunk plan failed with code " + code);
+                UnityEngine.Debug.LogWarning("[MobileRP] Chunk plan failed with code " + code);
             }
 
             for (int i = 0; i < loadCount; i++)

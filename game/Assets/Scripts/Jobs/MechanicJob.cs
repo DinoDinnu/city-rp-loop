@@ -77,7 +77,7 @@ namespace MobileRP.Jobs
 
             SpawnMarker(ref _repairMarker, _repairPos, Color.cyan);
             _state = State.WaitingForVehicle;
-            Debug.Log($"[MobileRP] MechanicJob: Repair {_vehiclesRepaired + 1} - Waiting at {_repairPos}");
+            UnityEngine.Debug.Log($"[MobileRP] MechanicJob: Repair {_vehiclesRepaired + 1} - Waiting at {_repairPos}");
         }
 
         /// <summary>Stop the current job and clean up markers/UI.</summary>
@@ -89,7 +89,7 @@ namespace MobileRP.Jobs
             CleanupRepairUI();
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] MechanicJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] MechanicJob: Stopped");
         }
 
         private void Update()
@@ -110,7 +110,7 @@ namespace MobileRP.Jobs
             {
                 if (distToPlayer > interactRadius * 2f)
                 {
-                    Debug.Log("[MobileRP] MechanicJob: Player left repair area, job cancelled");
+                    UnityEngine.Debug.Log("[MobileRP] MechanicJob: Player left repair area, job cancelled");
                     StopJob();
                 }
             }
@@ -120,7 +120,7 @@ namespace MobileRP.Jobs
         {
             CleanupMarkers();
             _state = State.Repairing;
-            Debug.Log("[MobileRP] MechanicJob: Vehicle arrived, repairing...");
+            UnityEngine.Debug.Log("[MobileRP] MechanicJob: Vehicle arrived, repairing...");
 
             // Simulate repair time
             Invoke(nameof(CompleteRepair), 5f);
@@ -138,7 +138,7 @@ namespace MobileRP.Jobs
             ShowRepairUI(_currentFee);
 
             _state = State.Completed;
-            Debug.Log($"[MobileRP] MechanicJob: Repair {_vehiclesRepaired} completed. Fee: {_currentFee}, Total: {_totalEarnings}");
+            UnityEngine.Debug.Log($"[MobileRP] MechanicJob: Repair {_vehiclesRepaired} completed. Fee: {_currentFee}, Total: {_totalEarnings}");
 
             Invoke(nameof(StartNextRepair), 3f);
         }
@@ -246,7 +246,7 @@ namespace MobileRP.Jobs
         {
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] MechanicJob: Shift ended.");
+            UnityEngine.Debug.Log("[MobileRP] MechanicJob: Shift ended.");
         }
 
         private void SpawnMarker(ref GameObject marker, Vector3 pos, Color color)

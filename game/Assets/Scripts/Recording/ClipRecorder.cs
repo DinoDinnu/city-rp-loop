@@ -80,7 +80,7 @@ namespace MobileRP.Recording
         private void LogMemoryEstimate()
         {
             float gpuMB = _bufferCapacity * recordWidth * recordHeight * 4 / (1024f * 1024f);
-            Debug.Log($"[MobileRP] ClipRecorder: Estimated GPU buffer memory {gpuMB:F1} MB ({_bufferCapacity} frames at {recordWidth}x{recordHeight}).");
+            UnityEngine.Debug.Log($"[MobileRP] ClipRecorder: Estimated GPU buffer memory {gpuMB:F1} MB ({_bufferCapacity} frames at {recordWidth}x{recordHeight}).");
         }
 
         private void InitializeBuffers()
@@ -101,7 +101,7 @@ namespace MobileRP.Recording
                 _frameBuffers[i].Create();
             }
             float gpuMB = _bufferCapacity * recordWidth * recordHeight * 4 / (1024f * 1024f);
-            Debug.Log($"[MobileRP] ClipRecorder: Initialized {_bufferCapacity} frame buffers ({recordWidth}x{recordHeight} @ {targetFPS}fps, {maxBufferDuration}s max). Est. GPU memory: {gpuMB:F1} MB.");
+            UnityEngine.Debug.Log($"[MobileRP] ClipRecorder: Initialized {_bufferCapacity} frame buffers ({recordWidth}x{recordHeight} @ {targetFPS}fps, {maxBufferDuration}s max). Est. GPU memory: {gpuMB:F1} MB.");
         }
 
         private void CheckEncoderSupport()
@@ -111,7 +111,7 @@ namespace MobileRP.Recording
                                 GetAndroidAPILevel() >= 29;
             if (!_encoderAvailable)
             {
-                Debug.LogWarning("[MobileRP] ClipRecorder: Hardware video encoder not available (requires Android API 29+). Will use fallback.");
+                UnityEngine.Debug.LogWarning("[MobileRP] ClipRecorder: Hardware video encoder not available (requires Android API 29+). Will use fallback.");
             }
         }
 
@@ -173,7 +173,7 @@ namespace MobileRP.Recording
             {
                 if (request.hasError)
                 {
-                    Debug.LogWarning("[MobileRP] ClipRecorder: GPU readback error.");
+                    UnityEngine.Debug.LogWarning("[MobileRP] ClipRecorder: GPU readback error.");
                     tcs.TrySetResult(false);
                     return;
                 }
@@ -209,7 +209,7 @@ namespace MobileRP.Recording
                 _micSamplePosition = 0;
             }
 
-            Debug.Log("[MobileRP] ClipRecorder: Started recording.");
+            UnityEngine.Debug.Log("[MobileRP] ClipRecorder: Started recording.");
         }
 
         /// <summary>Stops recording and flushes pending readbacks.</summary>
@@ -224,7 +224,7 @@ namespace MobileRP.Recording
                 _micClip = null;
             }
 
-            Debug.Log($"[MobileRP] ClipRecorder: Stopped recording. Buffered {_frameCount} frames ({BufferedDuration:F1}s).");
+            UnityEngine.Debug.Log($"[MobileRP] ClipRecorder: Stopped recording. Buffered {_frameCount} frames ({BufferedDuration:F1}s).");
         }
 
         /// <summary>
@@ -238,7 +238,7 @@ namespace MobileRP.Recording
         {
             if (_frameCount == 0)
             {
-                Debug.LogWarning("[MobileRP] ClipRecorder: No frames buffered.");
+                UnityEngine.Debug.LogWarning("[MobileRP] ClipRecorder: No frames buffered.");
                 onComplete?.Invoke(false, null);
                 return false;
             }
@@ -317,7 +317,7 @@ namespace MobileRP.Recording
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[MobileRP] ClipRecorder: VideoEncoder failed: {e.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] ClipRecorder: VideoEncoder failed: {e.Message}");
                 return false;
             }
         }
@@ -342,12 +342,12 @@ namespace MobileRP.Recording
                 var manifest = new { fps = targetFPS, width = recordWidth, height = recordHeight, frameCount = frames.Count, duration = duration };
                 File.WriteAllText(manifestPath, JsonUtility.ToJson(manifest, true));
                 _outputPath = dir; // Return directory path
-                Debug.Log($"[MobileRP] ClipRecorder: Saved {frames.Count} frames as PNG sequence to {dir}");
+                UnityEngine.Debug.Log($"[MobileRP] ClipRecorder: Saved {frames.Count} frames as PNG sequence to {dir}");
                 return true;
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[MobileRP] ClipRecorder: Fallback save failed: {e.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] ClipRecorder: Fallback save failed: {e.Message}");
                 return false;
             }
         }
@@ -369,12 +369,12 @@ namespace MobileRP.Recording
                     var paths = new string[] { filePath };
                     var mimeTypes = new string[] { Directory.Exists(filePath) ? "image/png" : "video/mp4" };
                     mediaScanner.CallStatic("scanFile", context, paths, mimeTypes, null);
-                    Debug.Log($"[MobileRP] ClipRecorder: MediaScanner triggered for {filePath}");
+                    UnityEngine.Debug.Log($"[MobileRP] ClipRecorder: MediaScanner triggered for {filePath}");
                 }
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[MobileRP] ClipRecorder: MediaScanner failed: {e.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] ClipRecorder: MediaScanner failed: {e.Message}");
             }
             #endif
             await Task.Yield();
@@ -451,7 +451,7 @@ namespace MobileRP.Recording
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[MobileRP] VideoEncoder start failed: {e.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] VideoEncoder start failed: {e.Message}");
                 throw;
             }
             #else
@@ -502,9 +502,10 @@ namespace MobileRP.Recording
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[MobileRP] VideoEncoder finish failed: {e.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] VideoEncoder finish failed: {e.Message}");
             }
             #endif
         }
     }
 }
+

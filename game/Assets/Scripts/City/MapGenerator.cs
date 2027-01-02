@@ -128,7 +128,7 @@ namespace MobileRP.City
             }
 
             sw.Stop();
-            Debug.Log($"[MobileRP] RoadNetwork generated: {Network.segments.Count} segments, " +
+            UnityEngine.Debug.Log($"[MobileRP] RoadNetwork generated: {Network.segments.Count} segments, " +
                       $"{Network.crossings.Count} crossings, {Network.trafficLights.Count} light stubs " +
                       $"in {sw.ElapsedMilliseconds} ms (limit 2000 ms).");
 
@@ -144,3 +144,4 @@ namespace MobileRP.City
         }
     }
 }
+

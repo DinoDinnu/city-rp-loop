@@ -123,7 +123,7 @@ namespace MobileRP.Events
             EnableFestivalLights(true);
             
             OnFestivalStateChanged?.Invoke(true);
-            Debug.Log("[MobileRP] Diwali festival started.");
+            UnityEngine.Debug.Log("[MobileRP] Diwali festival started.");
         }
 
         /// <summary>Stops the festival early.</summary>
@@ -136,7 +136,7 @@ namespace MobileRP.Events
             EnableFestivalLights(false);
             
             OnFestivalStateChanged?.Invoke(false);
-            Debug.Log("[MobileRP] Diwali festival stopped.");
+            UnityEngine.Debug.Log("[MobileRP] Diwali festival stopped.");
         }
 
         private void Update()
@@ -200,7 +200,7 @@ namespace MobileRP.Events
 
             int total = stringLightsCount + lanternCount + rangoliCount;
             sw.Stop();
-            Debug.Log($"[MobileRP] Diwali fallback built: {total} decorations (stringLights={stringLightsCount}, lanterns={lanternCount}, rangoli={rangoliCount}) in {sw.ElapsedMilliseconds} ms.");
+            UnityEngine.Debug.Log($"[MobileRP] Diwali fallback built: {total} decorations (stringLights={stringLightsCount}, lanterns={lanternCount}, rangoli={rangoliCount}) in {sw.ElapsedMilliseconds} ms.");
         }
 
         private void CreateStringLight(GameObject root, Vector3 center)
@@ -320,9 +320,9 @@ namespace MobileRP.Events
             // }
             // else
             // {
-            //     Debug.LogWarning("[MobileRP] Failed to load Diwali pack decorations.");
+            //     UnityEngine.Debug.LogWarning("[MobileRP] Failed to load Diwali pack decorations.");
             // }
-            Debug.Log("[MobileRP] Diwali PAD pack loaded (placeholder).");
+            UnityEngine.Debug.Log("[MobileRP] Diwali PAD pack loaded (placeholder).");
             yield return null;
         }
 

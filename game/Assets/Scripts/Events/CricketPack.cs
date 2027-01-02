@@ -87,7 +87,7 @@ namespace MobileRP.Events
             if (_eventActive) return;
             _eventActive = true;
 
-            Debug.Log("[MobileRP] Cricket season event activated.");
+            UnityEngine.Debug.Log("[MobileRP] Cricket season event activated.");
             StartCoroutine(SeasonRoutine());
             DeployDecorations();
         }
@@ -99,7 +99,7 @@ namespace MobileRP.Events
             _eventActive = false;
             ClearDecorations();
             ClearMatches();
-            Debug.Log("[MobileRP] Cricket season event deactivated.");
+            UnityEngine.Debug.Log("[MobileRP] Cricket season event deactivated.");
         }
 
         private IEnumerator SeasonRoutine()
@@ -144,7 +144,7 @@ namespace MobileRP.Events
                 // Add bunting along nearby roads
                 AddBuntingNear(pos);
             }
-            Debug.Log($"[MobileRP] Cricket procedural decorations: {_spawnedDecor.Count} items.");
+            UnityEngine.Debug.Log($"[MobileRP] Cricket procedural decorations: {_spawnedDecor.Count} items.");
         }
 
         private GameObject CreateProceduralPitch(Vector3 center)
@@ -378,3 +378,4 @@ namespace MobileRP.Events
         }
     }
 }
+

@@ -85,7 +85,7 @@ namespace MobileRP.City
             }
 
             sw.Stop();
-            Debug.Log($"[MobileRP] Downtown built: {count} props in {sw.ElapsedMilliseconds} ms (limit 2000 ms).");
+            UnityEngine.Debug.Log($"[MobileRP] Downtown built: {count} props in {sw.ElapsedMilliseconds} ms (limit 2000 ms).");
         }
 
         private void MakeProp(DistrictDefs.PropDef def, Vector3 pos, Quaternion rot, GameObject root)
@@ -115,3 +115,4 @@ namespace MobileRP.City
         }
     }
 }
+

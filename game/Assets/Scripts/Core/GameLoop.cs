@@ -80,7 +80,7 @@ namespace MobileRP.Core
             WireSettings();
             WireClipButton();
             SaveLoad.Initialize();
-            Debug.Log("[MobileRP] Vertical slice ready.");
+            UnityEngine.Debug.Log("[MobileRP] Vertical slice ready.");
         }
 
         private void BuildCity()
@@ -203,7 +203,7 @@ namespace MobileRP.Core
         private void OnClipPressed()
         {
             // Stub: in real impl, start/stop screen capture via MediaProjection
-            Debug.Log("[MobileRP] Clip button pressed (stub).");
+            UnityEngine.Debug.Log("[MobileRP] Clip button pressed (stub).");
             if (clipStatusText != null) clipStatusText.text = "Clip: Saved to gallery (stub)";
             _npcSpeech[0]?.Say("Nice clip!");
         }

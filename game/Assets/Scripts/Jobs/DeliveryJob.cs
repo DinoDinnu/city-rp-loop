@@ -82,7 +82,7 @@ namespace MobileRP.Jobs
 
             SpawnMarker(ref _pickupMarker, _pickupPos, Color.magenta);
             _state = State.WaitingForPickup;
-            Debug.Log($"[MobileRP] DeliveryJob: Delivery {_deliveriesCompleted + 1} - Pickup at {_pickupPos}");
+            UnityEngine.Debug.Log($"[MobileRP] DeliveryJob: Delivery {_deliveriesCompleted + 1} - Pickup at {_pickupPos}");
         }
 
         /// <summary>Stop the current job and clean up markers/UI.</summary>
@@ -94,7 +94,7 @@ namespace MobileRP.Jobs
             CleanupPackageUI();
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] DeliveryJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] DeliveryJob: Stopped");
         }
 
         private void Update()
@@ -132,7 +132,7 @@ namespace MobileRP.Jobs
 
             SpawnMarker(ref _dropoffMarker, _dropoffPos, Color.green);
             _state = State.Delivering;
-            Debug.Log($"[MobileRP] DeliveryJob: Package picked up. Dropoff at {_dropoffPos}");
+            UnityEngine.Debug.Log($"[MobileRP] DeliveryJob: Package picked up. Dropoff at {_dropoffPos}");
         }
 
         private void OnDropoff()
@@ -149,7 +149,7 @@ namespace MobileRP.Jobs
             ShowPackageUI(_currentFee);
 
             _state = State.Completed;
-            Debug.Log($"[MobileRP] DeliveryJob: Delivery {_deliveriesCompleted} completed. Fee: {_currentFee}, Total: {_totalEarnings}");
+            UnityEngine.Debug.Log($"[MobileRP] DeliveryJob: Delivery {_deliveriesCompleted} completed. Fee: {_currentFee}, Total: {_totalEarnings}");
 
             Invoke(nameof(StartNextDelivery), 3f);
         }
@@ -257,7 +257,7 @@ namespace MobileRP.Jobs
         {
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] DeliveryJob: Shift ended.");
+            UnityEngine.Debug.Log("[MobileRP] DeliveryJob: Shift ended.");
         }
 
         private void SpawnMarker(ref GameObject marker, Vector3 pos, Color color)

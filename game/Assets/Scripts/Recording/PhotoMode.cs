@@ -252,7 +252,7 @@ namespace MobileRP.Recording
             string fileName = $"MobileRP_{System.DateTime.Now:yyyyMMdd_HHmmss}.png";
             string path = System.IO.Path.Combine(Application.persistentDataPath, fileName);
             System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
-            Debug.Log($"[MobileRP] Photo saved to {path}");
+            UnityEngine.Debug.Log($"[MobileRP] Photo saved to {path}");
             
             // Also copy to public DCIM for sharing on Android 10+
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -291,7 +291,7 @@ namespace MobileRP.Recording
             }
             catch (System.Exception e)
             {
-                Debug.LogWarning($"[MobileRP] MediaStore insert failed, falling back to file path: {e.Message}");
+                UnityEngine.Debug.LogWarning($"[MobileRP] MediaStore insert failed, falling back to file path: {e.Message}");
             }
 #endif
             return path;
@@ -330,7 +330,7 @@ namespace MobileRP.Recording
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[MobileRP] PhotoMode share failed: {e.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] PhotoMode share failed: {e.Message}");
             }
 #endif
         }

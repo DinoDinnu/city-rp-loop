@@ -30,11 +30,11 @@ namespace MobileRP.Editor
                 string msg = $"[MobileRP] Build validation failed: effective Android texture compression format is {format}, but ASTC is required. " +
                     "Set Project Settings > Player > Android > Texture Compression to ASTC (Unity 2022.3 serialized value 3) " +
                     "or set EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC.";
-                Debug.LogError(msg);
+                UnityEngine.Debug.LogError(msg);
                 throw new BuildFailedException(msg);
             }
 
-            Debug.Log($"[MobileRP] Build validation passed: Android texture compression format = {format}.");
+            UnityEngine.Debug.Log($"[MobileRP] Build validation passed: Android texture compression format = {format}.");
         }
 
         private static string ResolveEffectiveTextureCompressionFormat()
@@ -66,7 +66,7 @@ namespace MobileRP.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[MobileRP] Could not query PlayerSettings default texture compression format: {e.Message}");
+                UnityEngine.Debug.LogWarning($"[MobileRP] Could not query PlayerSettings default texture compression format: {e.Message}");
             }
 
             // 2) Read the serialized PlayerSettings asset via AssetDatabase.
@@ -82,7 +82,7 @@ namespace MobileRP.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[MobileRP] Could not read serialized ProjectSettings: {e.Message}");
+                UnityEngine.Debug.LogWarning($"[MobileRP] Could not read serialized ProjectSettings: {e.Message}");
             }
 
             // 3) Read ProjectSettings.asset from disk (Unity 2022.3 serialized enum: 3 = ASTC).
@@ -106,10 +106,10 @@ namespace MobileRP.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[MobileRP] Could not read ProjectSettings texture compression format: {e.Message} ({diag})");
+                UnityEngine.Debug.LogWarning($"[MobileRP] Could not read ProjectSettings texture compression format: {e.Message} ({diag})");
             }
 
-            Debug.LogWarning($"[MobileRP] Could not resolve Android texture compression format ({diag}).");
+            UnityEngine.Debug.LogWarning($"[MobileRP] Could not resolve Android texture compression format ({diag}).");
             return "Unknown";
         }
 
@@ -164,11 +164,11 @@ namespace MobileRP.Editor
             {
                 FileInfo fileInfo = new FileInfo(outputPath);
                 double sizeMB = fileInfo.Length / (1024.0 * 1024.0);
-                Debug.Log($"[MobileRP] APK size: {sizeMB:F2} MB");
+                UnityEngine.Debug.Log($"[MobileRP] APK size: {sizeMB:F2} MB");
             }
             else
             {
-                Debug.LogWarning($"[MobileRP] APK not found at {outputPath}");
+                UnityEngine.Debug.LogWarning($"[MobileRP] APK not found at {outputPath}");
             }
         }
     }
@@ -199,14 +199,15 @@ namespace MobileRP.Editor
 
             if (report.summary.result == BuildResult.Succeeded)
             {
-                Debug.Log($"[MobileRP] Build succeeded for Android target.");
+                UnityEngine.Debug.Log($"[MobileRP] Build succeeded for Android target.");
             }
             else
             {
-                Debug.LogError($"[MobileRP] Build failed: {report.summary.result}");
+                UnityEngine.Debug.LogError($"[MobileRP] Build failed: {report.summary.result}");
                 throw new Exception("Build failed");
             }
         }
     }
 }
 #endif
+

@@ -94,7 +94,7 @@ namespace MobileRP.Jobs
 
             SpawnMarker(ref _pickupMarker, _pickupPos, Color.yellow);
             _state = State.WaitingForPickup;
-            Debug.Log($"[MobileRP] TaxiJob: Trip {_tripsCompleted + 1} - Waiting for pickup at {_pickupPos}");
+            UnityEngine.Debug.Log($"[MobileRP] TaxiJob: Trip {_tripsCompleted + 1} - Waiting for pickup at {_pickupPos}");
         }
 
         /// <summary>Stop the current job and clean up markers/UI.</summary>
@@ -106,7 +106,7 @@ namespace MobileRP.Jobs
             CleanupFareUI();
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] TaxiJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] TaxiJob: Stopped");
         }
 
         private void Update()
@@ -147,7 +147,7 @@ namespace MobileRP.Jobs
 
             // Passenger reacts
             _currentPassenger?.Say("Thanks! Take me to the market area.");
-            Debug.Log($"[MobileRP] TaxiJob: Passenger picked up. Dropoff at {_dropoffPos}");
+            UnityEngine.Debug.Log($"[MobileRP] TaxiJob: Passenger picked up. Dropoff at {_dropoffPos}");
         }
 
         private void OnDropoff()
@@ -166,7 +166,7 @@ namespace MobileRP.Jobs
             // Passenger reacts
             _currentPassenger?.Say("Here we are! Keep the change.");
             _state = State.Completed;
-            Debug.Log($"[MobileRP] TaxiJob: Trip {_tripsCompleted} completed. Fare: {_currentFare}, Total: {_totalEarnings}");
+            UnityEngine.Debug.Log($"[MobileRP] TaxiJob: Trip {_tripsCompleted} completed. Fare: {_currentFare}, Total: {_totalEarnings}");
 
             // Show fare briefly then start next trip
             Invoke(nameof(StartNextTrip), 3f);
@@ -276,7 +276,7 @@ namespace MobileRP.Jobs
         {
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] TaxiJob: Shift ended.");
+            UnityEngine.Debug.Log("[MobileRP] TaxiJob: Shift ended.");
         }
 
         private void SpawnMarker(ref GameObject marker, Vector3 pos, Color color)

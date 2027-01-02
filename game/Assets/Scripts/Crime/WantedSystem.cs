@@ -91,7 +91,7 @@ namespace MobileRP.Crime
             {
                 CurrentStars = newStars;
                 OnStarsChanged?.Invoke(CurrentStars);
-                Debug.Log($"[MobileRP] Wanted: {CurrentStars} stars (crime: {crimeKey})");
+                UnityEngine.Debug.Log($"[MobileRP] Wanted: {CurrentStars} stars (crime: {crimeKey})");
 
                 if (CurrentStars >= maxStars)
                     OnMaxStarsReached?.Invoke();
@@ -116,7 +116,7 @@ namespace MobileRP.Crime
                 _decaying = false;
                 OnStarsChanged?.Invoke(0);
                 OnWantedCleared?.Invoke();
-                Debug.Log("[MobileRP] Wanted cleared.");
+                UnityEngine.Debug.Log("[MobileRP] Wanted cleared.");
             }
         }
 
@@ -141,7 +141,7 @@ namespace MobileRP.Crime
                     _decayTimer = 0f;
                     CurrentStars = Mathf.Max(0, CurrentStars - 1);
                     OnStarsChanged?.Invoke(CurrentStars);
-                    Debug.Log($"[MobileRP] Wanted decayed to {CurrentStars} stars");
+                    UnityEngine.Debug.Log($"[MobileRP] Wanted decayed to {CurrentStars} stars");
 
                     if (CurrentStars == 0)
                         OnWantedCleared?.Invoke();

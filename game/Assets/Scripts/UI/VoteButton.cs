@@ -35,7 +35,7 @@ namespace MobileRP.UI
             PlayerPrefs.SetInt(VoteCountKey, _voteCount);
             PlayerPrefs.Save();
             UpdateUI();
-            Debug.Log($"[MobileRP] Multiplayer vote count: {_voteCount}");
+            UnityEngine.Debug.Log($"[MobileRP] Multiplayer vote count: {_voteCount}");
         }
 
         private void UpdateUI()
@@ -62,3 +62,4 @@ namespace MobileRP.UI
         }
     }
 }
+

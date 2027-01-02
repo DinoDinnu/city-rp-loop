@@ -91,7 +91,7 @@ namespace MobileRP.UI
                         stats.SetEnergy(energy);
                         stats.SetHealth(health);
                     }
-                    Debug.Log("[MobileRP] LoadMenu: Autosave loaded.");
+                    UnityEngine.Debug.Log("[MobileRP] LoadMenu: Autosave loaded.");
                 }
             }
             Hide();
@@ -104,3 +104,4 @@ namespace MobileRP.UI
         }
     }
 }
+

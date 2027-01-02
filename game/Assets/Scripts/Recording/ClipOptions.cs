@@ -84,7 +84,7 @@ namespace MobileRP.Recording
             float batteryImpact = durationSec * qualityMultiplier * 0.02f; // arbitrary units
             float perfImpact = qualityMultiplier * 1.5f; // ms per frame overhead
 
-            Debug.Log("[MobileRP] ClipOptions cost estimate: quality=" + _quality + ", duration=" + durationSec + "s, " +
+            UnityEngine.Debug.Log("[MobileRP] ClipOptions cost estimate: quality=" + _quality + ", duration=" + durationSec + "s, " +
                       "mic=" + _includeMicAudio + ", gameAudio=" + _includeGameAudio + ", watermark=" + _addWatermark + "\n" +
                       "  Estimated file size: ~" + estimatedMB.ToString("F1") + " MB\n" +
                       "  Battery impact (relative): " + batteryImpact.ToString("F2") + "\n" +

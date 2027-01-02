@@ -61,11 +61,11 @@ namespace MobileRP.Localization
                     _currentLanguage = lang;
                     _isReady = true;
                     OnLanguageChanged?.Invoke(lang);
-                    Debug.Log($"[MobileRP] Loaded localization: {lang} ({_entries.Count} entries)");
+                    UnityEngine.Debug.Log($"[MobileRP] Loaded localization: {lang} ({_entries.Count} entries)");
                 }
                 else
                 {
-                    Debug.LogError($"[MobileRP] Failed to load localization: {key}");
+                    UnityEngine.Debug.LogError($"[MobileRP] Failed to load localization: {key}");
                     _isReady = true; // allow fallback
                 }
                 Addressables.Release(handle);
@@ -90,7 +90,7 @@ namespace MobileRP.Localization
             }
             catch (System.Exception ex)
             {
-                Debug.LogError($"[MobileRP] Loc parse error: {ex.Message}");
+                UnityEngine.Debug.LogError($"[MobileRP] Loc parse error: {ex.Message}");
             }
         }
 
@@ -130,3 +130,4 @@ namespace MobileRP.Localization
         }
     }
 }
+

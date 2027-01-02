@@ -162,7 +162,7 @@ namespace MobileRP.NPC
                 if (clips.Count > 0) _clipCache[ctx] = clips;
             }
             _clipsLoaded = true;
-            Debug.Log($"[MobileRP] Voice clips loaded for {lang}: {_clipCache.Count} contexts");
+            UnityEngine.Debug.Log($"[MobileRP] Voice clips loaded for {lang}: {_clipCache.Count} contexts");
         }
     }
 
@@ -193,3 +193,4 @@ namespace MobileRP.NPC
         public static VoiceSettings Default => new VoiceSettings();
     }
 }
+

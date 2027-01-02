@@ -53,13 +53,13 @@ namespace MobileRP.Ads
             MobileAds.Initialize((InitializationStatus initStatus) =>
             {
                 _initialized = true;
-                Debug.Log("[MobileRP] AdMob initialized.");
+                UnityEngine.Debug.Log("[MobileRP] AdMob initialized.");
             });
 #else
             // The Google Mobile Ads package is not installed in this project.
             // Guarded so the game still compiles and runs without ads.
             _initialized = false;
-            Debug.Log("[MobileRP] AdMob disabled: install the Google Mobile Ads Unity package and define MRP_ADMOB to enable ads.");
+            UnityEngine.Debug.Log("[MobileRP] AdMob disabled: install the Google Mobile Ads Unity package and define MRP_ADMOB to enable ads.");
 #endif
         }
 
@@ -77,11 +77,11 @@ namespace MobileRP.Ads
 
             if (string.IsNullOrEmpty(_interstitialAdUnitId))
             {
-                Debug.LogWarning("[MobileRP] Interstitial ad unit ID not set in Inspector.");
+                UnityEngine.Debug.LogWarning("[MobileRP] Interstitial ad unit ID not set in Inspector.");
                 return false;
             }
 #if !MRP_ADMOB
-            Debug.Log("[MobileRP] Ads skipped: Google Mobile Ads package not installed.");
+            UnityEngine.Debug.Log("[MobileRP] Ads skipped: Google Mobile Ads package not installed.");
             return false;
 #else
 
@@ -96,7 +96,7 @@ namespace MobileRP.Ads
             {
                 if (error != null || ad == null)
                 {
-                    Debug.LogWarning($"[MobileRP] Ad load failed: {error}");
+                    UnityEngine.Debug.LogWarning($"[MobileRP] Ad load failed: {error}");
                     OnAdClosed();
                     return;
                 }
@@ -109,7 +109,7 @@ namespace MobileRP.Ads
                 };
                 ad.OnAdFullScreenContentFailed += (err) =>
                 {
-                    Debug.LogWarning($"[MobileRP] Ad show failed: {err}");
+                    UnityEngine.Debug.LogWarning($"[MobileRP] Ad show failed: {err}");
                     OnAdClosed();
                 };
                 ad.Show();
@@ -138,3 +138,4 @@ namespace MobileRP.Ads
         public bool IsAdShowing => _isAdShowing;
     }
 }
+

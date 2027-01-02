@@ -56,7 +56,7 @@ namespace MobileRP.City
                 _pooledChunks.Remove(key);
                 _loadedChunks[key] = pooledHandle;
                 ActivateChunkRoots(pooledHandle.Result, true);
-                Debug.Log($"[MobileRP] Reused pooled chunk {key}");
+                UnityEngine.Debug.Log($"[MobileRP] Reused pooled chunk {key}");
                 onComplete?.Invoke(true);
                 return;
             }
@@ -67,12 +67,12 @@ namespace MobileRP.City
                     if (handle.Status == AsyncOperationStatus.Succeeded)
                     {
                         _loadedChunks[key] = handle;
-                        Debug.Log($"[MobileRP] Loaded chunk {key}");
+                        UnityEngine.Debug.Log($"[MobileRP] Loaded chunk {key}");
                         onComplete?.Invoke(true);
                     }
                     else
                     {
-                        Debug.LogWarning($"[MobileRP] Failed to load chunk {key}: {handle.OperationException}");
+                        UnityEngine.Debug.LogWarning($"[MobileRP] Failed to load chunk {key}: {handle.OperationException}");
                         onComplete?.Invoke(false);
                     }
                 };
@@ -105,7 +105,7 @@ namespace MobileRP.City
                 ActivateChunkRoots(handle.Result, false);
                 _pooledChunks[key] = handle;
                 _poolOrder.Enqueue(key);
-                Debug.Log($"[MobileRP] Pooled chunk {key} (pool size: {_pooledChunks.Count})");
+                UnityEngine.Debug.Log($"[MobileRP] Pooled chunk {key} (pool size: {_pooledChunks.Count})");
 
                 // Evict oldest if pool exceeds limit
                 while (_pooledChunks.Count > maxPooledChunks && _poolOrder.Count > 0)
@@ -126,7 +126,7 @@ namespace MobileRP.City
             yield return unloadOp;
             Addressables.Release(unloadOp);
             Addressables.Release(handle);
-            Debug.Log($"[MobileRP] Evicted and released pooled chunk {key}");
+            UnityEngine.Debug.Log($"[MobileRP] Evicted and released pooled chunk {key}");
         }
 
         /// <summary>
@@ -139,7 +139,7 @@ namespace MobileRP.City
             {
                 _pooledChunks.Remove(key);
                 Addressables.UnloadSceneAsync(handle);
-                Debug.Log($"[MobileRP] Released pooled chunk {key}");
+                UnityEngine.Debug.Log($"[MobileRP] Released pooled chunk {key}");
             }
         }
 
@@ -159,12 +159,12 @@ namespace MobileRP.City
                 {
                     _skylineHandle = handle;
                     _skylineLoaded = true;
-                    Debug.Log($"[MobileRP] Skyline loaded");
+                    UnityEngine.Debug.Log($"[MobileRP] Skyline loaded");
                     onComplete?.Invoke(handle.Result);
                 }
                 else
                 {
-                    Debug.LogWarning($"[MobileRP] Failed to load skyline: {handle.OperationException}");
+                    UnityEngine.Debug.LogWarning($"[MobileRP] Failed to load skyline: {handle.OperationException}");
                     onComplete?.Invoke(null);
                 }
             };
@@ -179,7 +179,7 @@ namespace MobileRP.City
             {
                 Addressables.ReleaseInstance(_skylineHandle);
                 _skylineLoaded = false;
-                Debug.Log($"[MobileRP] Skyline unloaded");
+                UnityEngine.Debug.Log($"[MobileRP] Skyline unloaded");
             }
         }
 

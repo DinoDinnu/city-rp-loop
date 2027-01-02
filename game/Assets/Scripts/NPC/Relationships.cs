@@ -76,7 +76,7 @@ namespace MobileRP.NPC
             if (ActionImpact.TryGetValue(actionKey, out float impact))
             {
                 Modify(npcId, impact);
-                Debug.Log($"[MobileRP] Relationship {npcId} changed by {impact} ({actionKey}) -> {Get(npcId)}");
+                UnityEngine.Debug.Log($"[MobileRP] Relationship {npcId} changed by {impact} ({actionKey}) -> {Get(npcId)}");
             }
         }
 
@@ -158,3 +158,4 @@ namespace MobileRP.NPC
         }
     }
 }
+

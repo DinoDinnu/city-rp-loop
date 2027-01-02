@@ -66,7 +66,7 @@ namespace MobileRP.Core
             SaveNpcMemory();
             PlayerPrefs.SetFloat(LastSaveKey, Time.unscaledTime);
             PlayerPrefs.Save();
-            Debug.Log("[MobileRP] SaveLoad: Autosave checkpoint recorded.");
+            UnityEngine.Debug.Log("[MobileRP] SaveLoad: Autosave checkpoint recorded.");
         }
 
         /// <summary>Saves position, wallet, stats, and all extended data via explicit parameters.</summary>
@@ -85,7 +85,7 @@ namespace MobileRP.Core
             SaveNpcMemory();
             PlayerPrefs.SetFloat(LastSaveKey, Time.unscaledTime);
             PlayerPrefs.Save();
-            Debug.Log("[MobileRP] SaveLoad: Full save completed.");
+            UnityEngine.Debug.Log("[MobileRP] SaveLoad: Full save completed.");
         }
 
         /// <summary>Loads position, wallet, stats, and all extended data via out parameters. Returns true if position data exists.</summary>
@@ -102,7 +102,7 @@ namespace MobileRP.Core
             LoadWantedLevel();
             LoadCurrentJob();
             LoadNpcMemory();
-            Debug.Log("[MobileRP] SaveLoad: Full load completed.");
+            UnityEngine.Debug.Log("[MobileRP] SaveLoad: Full load completed.");
             return hasPos;
         }
 
@@ -156,7 +156,7 @@ namespace MobileRP.Core
             PlayerPrefs.DeleteKey(EnergyKey);
             PlayerPrefs.DeleteKey(HealthKey);
             PlayerPrefs.Save();
-            Debug.Log("[MobileRP] SaveLoad: All player data cleared.");
+            UnityEngine.Debug.Log("[MobileRP] SaveLoad: All player data cleared.");
         }
 
         /// <summary>Returns true if a save file exists.</summary>

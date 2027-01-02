@@ -69,7 +69,7 @@ namespace MobileRP.Jobs
             _customersServed = 0;
             SpawnMarker(ref _shopMarker, _shopPos, Color.blue);
             _state = State.WaitingForCustomer;
-            Debug.Log($"[MobileRP] ShopkeeperJob: Shop opened at {_shopPos}");
+            UnityEngine.Debug.Log($"[MobileRP] ShopkeeperJob: Shop opened at {_shopPos}");
         }
 
         /// <summary>Stop the current job and clean up markers/UI.</summary>
@@ -81,7 +81,7 @@ namespace MobileRP.Jobs
             CleanupSaleUI();
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] ShopkeeperJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] ShopkeeperJob: Stopped");
         }
 
         private void Update()
@@ -102,7 +102,7 @@ namespace MobileRP.Jobs
             {
                 if (distToPlayer > interactRadius * 3f)
                 {
-                    Debug.Log("[MobileRP] ShopkeeperJob: Player left shop, job cancelled");
+                    UnityEngine.Debug.Log("[MobileRP] ShopkeeperJob: Player left shop, job cancelled");
                     StopJob();
                 }
             }
@@ -112,7 +112,7 @@ namespace MobileRP.Jobs
         {
             _currentCustomerItems = Random.Range(minItemsPerCustomer, maxItemsPerCustomer + 1);
             _state = State.Serving;
-            Debug.Log($"[MobileRP] ShopkeeperJob: Customer arrived, buying {_currentCustomerItems} items");
+            UnityEngine.Debug.Log($"[MobileRP] ShopkeeperJob: Customer arrived, buying {_currentCustomerItems} items");
 
             // Simulate serving time
             Invoke(nameof(CompleteSale), _currentCustomerItems * serveTimePerItem);
@@ -129,7 +129,7 @@ namespace MobileRP.Jobs
             ShowSaleUI(_currentSale);
 
             _state = State.Completed;
-            Debug.Log($"[MobileRP] ShopkeeperJob: Customer {_customersServed} served. Sale: {_currentSale}, Total: {_totalEarnings}");
+            UnityEngine.Debug.Log($"[MobileRP] ShopkeeperJob: Customer {_customersServed} served. Sale: {_currentSale}, Total: {_totalEarnings}");
 
             Invoke(nameof(StartNextCustomer), 2f);
         }
@@ -237,7 +237,7 @@ namespace MobileRP.Jobs
         {
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] ShopkeeperJob: Shift ended.");
+            UnityEngine.Debug.Log("[MobileRP] ShopkeeperJob: Shift ended.");
         }
 
         private void SpawnMarker(ref GameObject marker, Vector3 pos, Color color)

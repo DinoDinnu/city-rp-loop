@@ -52,7 +52,7 @@ namespace MobileRP.Core
             // class compilable in every build configuration by treating the pack as
             // available when the native delivery API is not bound. Real pack queries can
             // be re-enabled here once UnityEngine.PlayAssetDelivery is referenced.
-            Debug.Log($"[MobileRP] PAD pack '{packName}' assumed available (PAD stub).");
+            UnityEngine.Debug.Log($"[MobileRP] PAD pack '{packName}' assumed available (PAD stub).");
             onState?.Invoke(new PackState { name = packName, status = "Completed" });
             return true;
         }
@@ -60,7 +60,7 @@ namespace MobileRP.Core
         private static IEnumerator LogPackStatusRoutine(string packName)
         {
             bool started = QueryPackState(packName);
-            Debug.Log($"[MobileRP] PAD pack '{packName}' status query started. started={started}");
+            UnityEngine.Debug.Log($"[MobileRP] PAD pack '{packName}' status query started. started={started}");
             yield break;
         }
 
@@ -96,11 +96,11 @@ namespace MobileRP.Core
             }
             catch (System.Exception e)
             {
-                Debug.LogWarning($"[MobileRP] Could not read AAB size: {e.Message}");
+                UnityEngine.Debug.LogWarning($"[MobileRP] Could not read AAB size: {e.Message}");
             }
 #endif
             float aabSizeMB = aabSizeBytes / (1024f * 1024f);
-            Debug.Log($"[MobileRP] PERF_LOG: Base AAB size = {aabSizeMB:F1} MB (limit 200 MB)");
+            UnityEngine.Debug.Log($"[MobileRP] PERF_LOG: Base AAB size = {aabSizeMB:F1} MB (limit 200 MB)");
 
             // Sample frame time over 2 seconds, tracking peak memory
             const int sampleFrames = 60;
@@ -121,12 +121,12 @@ namespace MobileRP.Core
             }
             float avgFrameMs = frames > 0 ? totalFrameMs / frames : 0f;
             float fps = avgFrameMs > 0f ? 1000f / avgFrameMs : 0f;
-            Debug.Log($"[MobileRP] PERF_LOG: Avg frame time = {avgFrameMs:F2} ms ({fps:F1} FPS) over {frames} frames (target 33.3 ms / 30 FPS)");
+            UnityEngine.Debug.Log($"[MobileRP] PERF_LOG: Avg frame time = {avgFrameMs:F2} ms ({fps:F1} FPS) over {frames} frames (target 33.3 ms / 30 FPS)");
 
             // Log peak memory sampled during the window
             float peakAllocMB = peakAllocated / (1024f * 1024f);
             float peakReservedMB = peakReserved / (1024f * 1024f);
-            Debug.Log($"[MobileRP] PERF_LOG: Peak memory allocated = {peakAllocMB:F1} MB, peak reserved = {peakReservedMB:F1} MB (limit 1536 MB)");
+            UnityEngine.Debug.Log($"[MobileRP] PERF_LOG: Peak memory allocated = {peakAllocMB:F1} MB, peak reserved = {peakReservedMB:F1} MB (limit 1536 MB)");
 
             // Write to persistent log file for CI collection
             try
@@ -134,11 +134,11 @@ namespace MobileRP.Core
                 string logPath = Path.Combine(Application.persistentDataPath, "performance_log.txt");
                 string logEntry = $"[{System.DateTime.Now:yyyy-MM-dd HH:mm:ss}] AAB={aabSizeMB:F1}MB Frame={avgFrameMs:F2}ms FPS={fps:F1} Alloc={peakAllocMB:F1}MB Reserved={peakReservedMB:F1}MB\n";
                 File.AppendAllText(logPath, logEntry);
-                Debug.Log($"[MobileRP] Performance log written to {logPath}");
+                UnityEngine.Debug.Log($"[MobileRP] Performance log written to {logPath}");
             }
             catch (System.Exception e)
             {
-                Debug.LogWarning($"[MobileRP] Failed to write performance log: {e.Message}");
+                UnityEngine.Debug.LogWarning($"[MobileRP] Failed to write performance log: {e.Message}");
             }
         }
     }

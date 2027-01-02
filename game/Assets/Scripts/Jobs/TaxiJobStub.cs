@@ -68,7 +68,7 @@ namespace MobileRP.Jobs
 
             SpawnMarker(ref _pickupMarker, _pickupPos, Color.yellow);
             _state = State.WaitingForPickup;
-            Debug.Log("[MobileRP] TaxiJob: Waiting for pickup at " + _pickupPos);
+            UnityEngine.Debug.Log("[MobileRP] TaxiJob: Waiting for pickup at " + _pickupPos);
         }
 
         /// <summary>Stop the current job and clean up markers/UI.</summary>
@@ -78,7 +78,7 @@ namespace MobileRP.Jobs
             CleanupMarkers();
             CleanupFareUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] TaxiJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] TaxiJob: Stopped");
         }
 
         private void Update()
@@ -119,7 +119,7 @@ namespace MobileRP.Jobs
             // Passenger says something
             passengerSpeech?.Say("Thanks! Take me to the market area.");
 
-            Debug.Log("[MobileRP] TaxiJob: Passenger picked up. Dropoff at " + _dropoffPos);
+            UnityEngine.Debug.Log("[MobileRP] TaxiJob: Passenger picked up. Dropoff at " + _dropoffPos);
         }
 
         private void OnDropoff()
@@ -137,7 +137,7 @@ namespace MobileRP.Jobs
             passengerSpeech?.Say("Here we are! Keep the change.");
 
             _state = State.Completed;
-            Debug.Log("[MobileRP] TaxiJob: Completed. Fare: " + _currentFare);
+            UnityEngine.Debug.Log("[MobileRP] TaxiJob: Completed. Fare: " + _currentFare);
 
             // Auto-start next job after a short delay
             Invoke(nameof(StartNextJob), 3f);
@@ -181,7 +181,7 @@ namespace MobileRP.Jobs
         {
             if (uiCanvas == null)
             {
-                Debug.LogWarning("[MobileRP] TaxiJob: uiCanvas is null, cannot show fare UI");
+                UnityEngine.Debug.LogWarning("[MobileRP] TaxiJob: uiCanvas is null, cannot show fare UI");
                 return;
             }
 

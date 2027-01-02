@@ -38,7 +38,7 @@ namespace MobileRP.Core
             _maxFrameTime = 0f;
             _peakMemory = 0L;
             _monitorCoroutine = StartCoroutine(MonitorRoutine());
-            Debug.Log("[MobileRP] Performance monitoring started.");
+            UnityEngine.Debug.Log("[MobileRP] Performance monitoring started.");
         }
 
         /// <summary>Stops monitoring and writes the log file.</summary>
@@ -48,7 +48,7 @@ namespace MobileRP.Core
             _isMonitoring = false;
             if (_monitorCoroutine != null) StopCoroutine(_monitorCoroutine);
             WriteLog();
-            Debug.Log("[MobileRP] Performance monitoring stopped. Log written.");
+            UnityEngine.Debug.Log("[MobileRP] Performance monitoring stopped. Log written.");
         }
 
         private IEnumerator MonitorRoutine()
@@ -105,7 +105,7 @@ namespace MobileRP.Core
                 File.WriteAllLines(buildLogPath, lines);
             }
             
-            Debug.Log($"[MobileRP] Avg Frame Time: {avgFrameTime:F2} ms, Peak Memory: {peakMemoryMB:F2} MB");
+            UnityEngine.Debug.Log($"[MobileRP] Avg Frame Time: {avgFrameTime:F2} ms, Peak Memory: {peakMemoryMB:F2} MB");
         }
 
         private void OnDestroy()
@@ -114,3 +114,4 @@ namespace MobileRP.Core
         }
     }
 }
+

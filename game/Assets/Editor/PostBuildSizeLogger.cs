@@ -20,14 +20,14 @@ namespace MobileRP.Editor
         {
             if (report.summary.result != BuildResult.Succeeded)
             {
-                Debug.LogWarning("[MobileRP] PostBuildSizeLogger: Build failed, skipping size logging.");
+                UnityEngine.Debug.LogWarning("[MobileRP] PostBuildSizeLogger: Build failed, skipping size logging.");
                 return;
             }
 
             string outputPath = report.summary.outputPath;
             if (string.IsNullOrEmpty(outputPath) || !File.Exists(outputPath))
             {
-                Debug.LogWarning("[MobileRP] PostBuildSizeLogger: Build output not found at: " + outputPath);
+                UnityEngine.Debug.LogWarning("[MobileRP] PostBuildSizeLogger: Build output not found at: " + outputPath);
                 return;
             }
 
@@ -87,7 +87,7 @@ namespace MobileRP.Editor
                 File.WriteAllLines(perfLogPath, lines);
             }
 
-            Debug.Log($"[MobileRP] PostBuildSizeLogger: APK/AAB Size recorded: {sizeMB:F2} MB");
+            UnityEngine.Debug.Log($"[MobileRP] PostBuildSizeLogger: APK/AAB Size recorded: {sizeMB:F2} MB");
         }
     }
 }

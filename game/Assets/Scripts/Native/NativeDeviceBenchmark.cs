@@ -109,7 +109,7 @@ namespace MobileRP.Native
             }
             NativeBridge.ResetBackend();
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
-            Debug.Log("[MobileRP] Device benchmark written: " + path + "\n" + sb);
+            UnityEngine.Debug.Log("[MobileRP] Device benchmark written: " + path + "\n" + sb);
             return path;
         }
 
@@ -129,3 +129,4 @@ namespace MobileRP.Native
         }
     }
 }
+

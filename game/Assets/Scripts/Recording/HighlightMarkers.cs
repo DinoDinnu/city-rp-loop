@@ -162,7 +162,7 @@ namespace MobileRP.Recording
             // Keep only last 20 events
             if (_recentEvents.Count > 20) _recentEvents.RemoveAt(0);
 
-            Debug.Log($"[MobileRP] Highlight event: {type} - {description}");
+            UnityEngine.Debug.Log($"[MobileRP] Highlight event: {type} - {description}");
         }
 
         /// <summary>
@@ -255,14 +255,14 @@ namespace MobileRP.Recording
                 else
                 {
                     // Fallback: missing buttons, auto-dismiss after delay
-                    Debug.LogWarning("[MobileRP] Highlight prompt missing Yes/No buttons, auto-dismissing.");
+                    UnityEngine.Debug.LogWarning("[MobileRP] Highlight prompt missing Yes/No buttons, auto-dismissing.");
                     StartCoroutine(AutoDismissPrompt(2f));
                 }
             }
             else
             {
                 // Fallback: auto-share if no UI panel configured
-                Debug.Log($"[MobileRP] Highlight prompt (no UI panel): {evt.description} - Save clip?");
+                UnityEngine.Debug.Log($"[MobileRP] Highlight prompt (no UI panel): {evt.description} - Save clip?");
                 if (!string.IsNullOrEmpty(evt.clipPath))
                 {
                     _shareSheet?.ShareVideo(
@@ -274,7 +274,7 @@ namespace MobileRP.Recording
                             _promptShowing = false;
                             if (success)
                             {
-                                Debug.Log("[MobileRP] Clip shared successfully.");
+                                UnityEngine.Debug.Log("[MobileRP] Clip shared successfully.");
                             }
                         });
                 }
@@ -299,7 +299,7 @@ namespace MobileRP.Recording
                         _promptShowing = false;
                         if (success)
                         {
-                            Debug.Log("[MobileRP] Clip shared successfully.");
+                            UnityEngine.Debug.Log("[MobileRP] Clip shared successfully.");
                         }
                     });
             }
@@ -352,3 +352,4 @@ namespace MobileRP.Recording
         }
     }
 }
+

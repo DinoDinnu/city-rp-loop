@@ -45,7 +45,7 @@ namespace MobileRP.UI
             _data = SettingsSave.Load();
             if (_audio == null)
             {
-                Debug.LogWarning("[MobileRP] AudioSettings instance not found; audio panel will not function.");
+                UnityEngine.Debug.LogWarning("[MobileRP] AudioSettings instance not found; audio panel will not function.");
                 return;
             }
 
@@ -91,3 +91,4 @@ namespace MobileRP.UI
         public bool IsOpen => panelRoot.activeSelf;
     }
 }
+

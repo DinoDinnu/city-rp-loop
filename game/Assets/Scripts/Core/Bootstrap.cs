@@ -23,14 +23,15 @@ namespace MobileRP.Core
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogDensity = 0.015f;
 
-            Debug.Log($"[MobileRP] Bootstrap OK. FPS cap={TargetFrameRate}, qualityLevel={QualitySettings.GetQualityLevel()}");
+            UnityEngine.Debug.Log($"[MobileRP] Bootstrap OK. FPS cap={TargetFrameRate}, qualityLevel={QualitySettings.GetQualityLevel()}");
 
 #if UNITY_ANDROID && !UNITY_EDITOR
             // Log resolved Android texture compression format at runtime for verification.
             // Note: This reflects the format used during build; runtime query is not directly available.
             // The build validation in BuildValidation.cs ensures it is ASTC.
-            Debug.Log("[MobileRP] Android texture compression format enforced: ASTC (validated at build time).");
+            UnityEngine.Debug.Log("[MobileRP] Android texture compression format enforced: ASTC (validated at build time).");
 #endif
         }
     }
 }
+

@@ -44,15 +44,15 @@ namespace MobileRP.UI
             // Null-guard all UI references before use
             if (panelRoot == null)
             {
-                Debug.LogWarning("[SettingsMenu] panelRoot is not assigned in Inspector.");
+                UnityEngine.Debug.LogWarning("[SettingsMenu] panelRoot is not assigned in Inspector.");
                 return;
             }
-            if (graphicsDropdown == null) Debug.LogWarning("[SettingsMenu] graphicsDropdown is not assigned.");
-            if (languageDropdown == null) Debug.LogWarning("[SettingsMenu] languageDropdown is not assigned.");
-            if (contentDropdown == null) Debug.LogWarning("[SettingsMenu] contentDropdown is not assigned.");
-            if (closeButton == null) Debug.LogWarning("[SettingsMenu] closeButton is not assigned.");
-            if (saveButton == null) Debug.LogWarning("[SettingsMenu] saveButton is not assigned.");
-            if (audioButton == null) Debug.LogWarning("[SettingsMenu] audioButton is not assigned.");
+            if (graphicsDropdown == null) UnityEngine.Debug.LogWarning("[SettingsMenu] graphicsDropdown is not assigned.");
+            if (languageDropdown == null) UnityEngine.Debug.LogWarning("[SettingsMenu] languageDropdown is not assigned.");
+            if (contentDropdown == null) UnityEngine.Debug.LogWarning("[SettingsMenu] contentDropdown is not assigned.");
+            if (closeButton == null) UnityEngine.Debug.LogWarning("[SettingsMenu] closeButton is not assigned.");
+            if (saveButton == null) UnityEngine.Debug.LogWarning("[SettingsMenu] saveButton is not assigned.");
+            if (audioButton == null) UnityEngine.Debug.LogWarning("[SettingsMenu] audioButton is not assigned.");
 
             SetupDropdowns();
             ApplySettings(_current);
@@ -90,7 +90,7 @@ namespace MobileRP.UI
         {
             if (panelRoot == null)
             {
-                Debug.LogWarning("[SettingsMenu] Toggle called but panelRoot is null.");
+                UnityEngine.Debug.LogWarning("[SettingsMenu] Toggle called but panelRoot is null.");
                 return;
             }
             if (_isOpen) Close();
@@ -151,3 +151,4 @@ namespace MobileRP.UI
         }
     }
 }
+

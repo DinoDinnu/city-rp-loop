@@ -55,16 +55,16 @@ namespace MobileRP.Editor
                 if (settings != null)
                 {
                     AssetDatabase.SaveAssets();
-                    Debug.Log("[MobileRP] Addressables settings ready.");
+                    UnityEngine.Debug.Log("[MobileRP] Addressables settings ready.");
                 }
                 else
                 {
-                    Debug.LogWarning("[MobileRP] Failed to create default Addressables settings.");
+                    UnityEngine.Debug.LogWarning("[MobileRP] Failed to create default Addressables settings.");
                 }
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[MobileRP] AddressablesBootstrap failed: " + e.Message);
+                UnityEngine.Debug.LogWarning("[MobileRP] AddressablesBootstrap failed: " + e.Message);
             }
         }
 
@@ -97,3 +97,4 @@ namespace MobileRP.Editor
     }
 }
 #endif
+

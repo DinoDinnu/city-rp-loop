@@ -57,7 +57,7 @@ namespace MobileRP.City
             BuildCrossings(network);
 
             sw.Stop();
-            Debug.Log($"[MobileRP] RoadMeshBuilder: built roads/sidewalks/crossings in {sw.ElapsedMilliseconds} ms (limit 1000 ms).");
+            UnityEngine.Debug.Log($"[MobileRP] RoadMeshBuilder: built roads/sidewalks/crossings in {sw.ElapsedMilliseconds} ms (limit 1000 ms).");
         }
 
         private void Clear()
@@ -94,7 +94,7 @@ namespace MobileRP.City
             if (roadMaterial == null)
             {
                 roadMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                Debug.LogWarning("[MobileRP] RoadMeshBuilder: roadMaterial was null, created default URP Lit material.");
+                UnityEngine.Debug.LogWarning("[MobileRP] RoadMeshBuilder: roadMaterial was null, created default URP Lit material.");
             }
             mr.sharedMaterial = roadMaterial;
         }

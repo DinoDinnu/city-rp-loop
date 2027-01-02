@@ -86,7 +86,7 @@ namespace MobileRP.Jobs
             SpawnMarker(ref _patientMarker, _patientPos, Color.red);
             _state = State.WaitingForCall;
             ShowCallUI("Emergency call: Injured citizen at location.");
-            Debug.Log($"[MobileRP] ParamedicJob: Call {_rescuesCompleted + 1} - Patient at {_patientPos}, Hospital at {_hospitalPos}");
+            UnityEngine.Debug.Log($"[MobileRP] ParamedicJob: Call {_rescuesCompleted + 1} - Patient at {_patientPos}, Hospital at {_hospitalPos}");
         }
 
         /// <summary>Stop the current job and clean up markers/UI.</summary>
@@ -96,7 +96,7 @@ namespace MobileRP.Jobs
             CleanupCallUI();
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] ParamedicJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] ParamedicJob: Stopped");
         }
 
         private void Update()
@@ -132,7 +132,7 @@ namespace MobileRP.Jobs
             SpawnMarker(ref _hospitalMarker, _hospitalPos, Color.blue);
             _state = State.TransportingToHospital;
             ShowCallUI("Patient in ambulance. Drive to hospital.");
-            Debug.Log("[MobileRP] ParamedicJob: Patient picked up. En route to hospital.");
+            UnityEngine.Debug.Log("[MobileRP] ParamedicJob: Patient picked up. En route to hospital.");
         }
 
         private void OnHospitalArrival()
@@ -149,7 +149,7 @@ namespace MobileRP.Jobs
 
             ShowScoreUI(_currentFee, _totalEarnings, _rescuesCompleted);
             _state = State.PaymentScreen;
-            Debug.Log($"[MobileRP] ParamedicJob: Rescue complete. Fee: {_currentFee}, Total: {_totalEarnings}");
+            UnityEngine.Debug.Log($"[MobileRP] ParamedicJob: Rescue complete. Fee: {_currentFee}, Total: {_totalEarnings}");
         }
 
         /// <summary>Call this from UI button to continue to next call.</summary>

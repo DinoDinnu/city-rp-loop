@@ -20,14 +20,14 @@ namespace MobileRP.Editor
         {
             if (report.summary.result != BuildResult.Succeeded)
             {
-                Debug.LogWarning("[MobileRP] Build failed, skipping metrics logging.");
+                UnityEngine.Debug.LogWarning("[MobileRP] Build failed, skipping metrics logging.");
                 return;
             }
 
             string outputPath = report.summary.outputPath;
             if (string.IsNullOrEmpty(outputPath) || !File.Exists(outputPath))
             {
-                Debug.LogWarning("[MobileRP] Build output not found at: " + outputPath);
+                UnityEngine.Debug.LogWarning("[MobileRP] Build output not found at: " + outputPath);
                 return;
             }
 
@@ -69,10 +69,11 @@ namespace MobileRP.Editor
                 writer.WriteLine("Note: Run DayNightPerfTest on device to populate runtime metrics.");
             }
 
-            Debug.Log($"[MobileRP] Build metrics logged to: {logPath}");
-            Debug.Log($"[MobileRP] Performance log written to: {perfLogPath}");
-            Debug.Log($"[MobileRP] APK/AAB Size: {sizeMB:F2} MB");
+            UnityEngine.Debug.Log($"[MobileRP] Build metrics logged to: {logPath}");
+            UnityEngine.Debug.Log($"[MobileRP] Performance log written to: {perfLogPath}");
+            UnityEngine.Debug.Log($"[MobileRP] APK/AAB Size: {sizeMB:F2} MB");
         }
     }
 
 }
+

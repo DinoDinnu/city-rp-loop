@@ -24,14 +24,14 @@ namespace MobileRP.UI
 
             if (settingsButton == null)
             {
-                Debug.LogWarning("[HUDController] settingsButton not assigned in Inspector and not found by name/tag.");
+                UnityEngine.Debug.LogWarning("[HUDController] settingsButton not assigned in Inspector and not found by name/tag.");
                 return;
             }
 
             // Ensure SettingsMenu exists
             if (SettingsMenu.Instance == null)
             {
-                Debug.LogWarning("[HUDController] SettingsMenu.Instance not found in scene.");
+                UnityEngine.Debug.LogWarning("[HUDController] SettingsMenu.Instance not found in scene.");
                 return;
             }
 

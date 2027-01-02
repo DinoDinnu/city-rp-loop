@@ -28,12 +28,12 @@ namespace MobileRP.Editor
 
             if (urpAsset == null)
             {
-                Debug.LogError($"[URPValidator] URPMobile.asset not found at {URPAssetPath}");
+                UnityEngine.Debug.LogError($"[URPValidator] URPMobile.asset not found at {URPAssetPath}");
                 return;
             }
             if (rendererData == null)
             {
-                Debug.LogError($"[URPValidator] URPMobileRenderer.asset not found at {URPRendererPath}");
+                UnityEngine.Debug.LogError($"[URPValidator] URPMobileRenderer.asset not found at {URPRendererPath}");
                 return;
             }
 
@@ -43,20 +43,20 @@ namespace MobileRP.Editor
 
             if (urpScript == null)
             {
-                Debug.LogError("[URPValidator] URPMobile.asset has Missing Script reference!");
+                UnityEngine.Debug.LogError("[URPValidator] URPMobile.asset has Missing Script reference!");
             }
             else
             {
-                Debug.Log($"[URPValidator] URPMobile.asset script OK: {urpScript.GetClass()} (GUID: {AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(urpScript))})");
+                UnityEngine.Debug.Log($"[URPValidator] URPMobile.asset script OK: {urpScript.GetClass()} (GUID: {AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(urpScript))})");
             }
 
             if (rendererScript == null)
             {
-                Debug.LogError("[URPValidator] URPMobileRenderer.asset has Missing Script reference!");
+                UnityEngine.Debug.LogError("[URPValidator] URPMobileRenderer.asset has Missing Script reference!");
             }
             else
             {
-                Debug.Log($"[URPValidator] URPMobileRenderer.asset script OK: {rendererScript.GetClass()} (GUID: {AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(rendererScript))})");
+                UnityEngine.Debug.Log($"[URPValidator] URPMobileRenderer.asset script OK: {rendererScript.GetClass()} (GUID: {AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(rendererScript))})");
             }
 
             // 2. Verify renderer data list on pipeline asset via SerializedObject
@@ -81,7 +81,7 @@ namespace MobileRP.Editor
 
             if (!hasRenderer && rendererListProp != null && rendererListProp.isArray)
             {
-                Debug.LogWarning("[URPValidator] URPMobile.asset does not reference URPMobileRenderer.asset in m_RendererDataList. Fixing...");
+                UnityEngine.Debug.LogWarning("[URPValidator] URPMobile.asset does not reference URPMobileRenderer.asset in m_RendererDataList. Fixing...");
                 int index = rendererListProp.arraySize;
                 rendererListProp.InsertArrayElementAtIndex(index);
                 rendererListProp.GetArrayElementAtIndex(index).objectReferenceValue = rendererData;
@@ -89,17 +89,17 @@ namespace MobileRP.Editor
             }
             else if (hasRenderer)
             {
-                Debug.Log("[URPValidator] URPMobile.asset m_RendererDataList references URPMobileRenderer.asset OK.");
+                UnityEngine.Debug.Log("[URPValidator] URPMobile.asset m_RendererDataList references URPMobileRenderer.asset OK.");
             }
             else
             {
-                Debug.LogWarning("[URPValidator] URPMobile.asset has no m_RendererDataList property; skipping renderer list check.");
+                UnityEngine.Debug.LogWarning("[URPValidator] URPMobile.asset has no m_RendererDataList property; skipping renderer list check.");
             }
 
             // 4. Verify default renderer index
             if (rendererIndexProp != null && rendererIndexProp.intValue != 0)
             {
-                Debug.LogWarning("[URPValidator] URPMobile.asset default renderer index not 0. Fixing...");
+                UnityEngine.Debug.LogWarning("[URPValidator] URPMobile.asset default renderer index not 0. Fixing...");
                 rendererIndexProp.intValue = 0;
                 anyFixed = true;
             }
@@ -114,28 +114,28 @@ namespace MobileRP.Editor
             var currentPipeline = GraphicsSettings.defaultRenderPipeline;
             if (currentPipeline != urpAsset)
             {
-                Debug.LogWarning("[URPValidator] GraphicsSettings.defaultRenderPipeline does not point to URPMobile.asset. Fixing...");
+                UnityEngine.Debug.LogWarning("[URPValidator] GraphicsSettings.defaultRenderPipeline does not point to URPMobile.asset. Fixing...");
                 GraphicsSettings.defaultRenderPipeline = urpAsset;
                 anyFixed = true;
             }
             else
             {
-                Debug.Log("[URPValidator] GraphicsSettings.defaultRenderPipeline correctly points to URPMobile.asset.");
+                UnityEngine.Debug.Log("[URPValidator] GraphicsSettings.defaultRenderPipeline correctly points to URPMobile.asset.");
             }
 
             if (anyFixed)
             {
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
-                Debug.Log("[URPValidator] Fixes applied and assets saved.");
+                UnityEngine.Debug.Log("[URPValidator] Fixes applied and assets saved.");
             }
             else
             {
-                Debug.Log("[URPValidator] All URP assets valid. No fixes needed.");
+                UnityEngine.Debug.Log("[URPValidator] All URP assets valid. No fixes needed.");
             }
 
             // Log size impact (no runtime cost, APK unchanged)
-            Debug.Log("[URPValidator] Size impact: 0 bytes (editor-only validation). APK size unchanged.");
+            UnityEngine.Debug.Log("[URPValidator] Size impact: 0 bytes (editor-only validation). APK size unchanged.");
         }
 
         [MenuItem("Tools/MobileRP/Validate URP Assets", true)]
@@ -143,3 +143,4 @@ namespace MobileRP.Editor
     }
 }
 #endif
+

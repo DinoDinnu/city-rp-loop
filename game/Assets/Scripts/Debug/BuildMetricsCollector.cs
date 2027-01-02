@@ -39,7 +39,7 @@ namespace MobileRP.Diagnostics
             _frameCount = 0;
             _peakMemoryBytes = 0;
             _running = true;
-            Debug.Log("[MobileRP] BuildMetricsCollector: Test started.");
+            UnityEngine.Debug.Log("[MobileRP] BuildMetricsCollector: Test started.");
         }
 
         private void Update()
@@ -87,9 +87,10 @@ namespace MobileRP.Diagnostics
 
             if (logResults)
             {
-                Debug.Log($"[MobileRP] Build Metrics: Avg Frame Time = {avgFrameMs:F2} ms, Peak Memory = {peakMemoryMB:F2} MB");
-                Debug.Log($"[MobileRP] Metrics written to: {logPath}");
+                UnityEngine.Debug.Log($"[MobileRP] Build Metrics: Avg Frame Time = {avgFrameMs:F2} ms, Peak Memory = {peakMemoryMB:F2} MB");
+                UnityEngine.Debug.Log($"[MobileRP] Metrics written to: {logPath}");
             }
         }
     }
 }
+

@@ -91,7 +91,7 @@ namespace MobileRP.Jobs
             _state = State.Patrolling;
             SetNewPatrolPoint();
             ShowCallUI("Patrol started. Drive to the marked location.");
-            Debug.Log("[MobileRP] PoliceJob: Shift started.");
+            UnityEngine.Debug.Log("[MobileRP] PoliceJob: Shift started.");
         }
 
         private void SetNewPatrolPoint()
@@ -113,7 +113,7 @@ namespace MobileRP.Jobs
             CleanupCallUI();
             CleanupScoreUI();
             _state = State.Inactive;
-            Debug.Log("[MobileRP] PoliceJob: Stopped");
+            UnityEngine.Debug.Log("[MobileRP] PoliceJob: Stopped");
         }
 
         private void Update()
@@ -174,7 +174,7 @@ namespace MobileRP.Jobs
                 CleanupCallUI();
                 _state = State.Arresting;
                 ShowCallUI("Suspect located. Press interact to arrest/fine.");
-                Debug.Log("[MobileRP] PoliceJob: Arrived at crime scene.");
+                UnityEngine.Debug.Log("[MobileRP] PoliceJob: Arrived at crime scene.");
             }
         }
 
@@ -203,7 +203,7 @@ namespace MobileRP.Jobs
                 SpawnMarker(ref _targetMarker, _targetPos, Color.red);
                 _state = State.RespondingToCrime;
                 ShowCallUI("Crime reported! Respond to location.");
-                Debug.Log($"[MobileRP] PoliceJob: Crime reported at {_targetPos}, stars={stars}");
+                UnityEngine.Debug.Log($"[MobileRP] PoliceJob: Crime reported at {_targetPos}, stars={stars}");
             }
         }
 
@@ -230,7 +230,7 @@ namespace MobileRP.Jobs
 
             ShowScoreUI(_currentReward, _totalEarnings, _arrestsMade, _finesIssued, isArrest);
             _state = State.PaymentScreen;
-            Debug.Log($"[MobileRP] PoliceJob: {(isArrest ? "Arrest" : "Fine")} complete. Reward: {_currentReward}");
+            UnityEngine.Debug.Log($"[MobileRP] PoliceJob: {(isArrest ? "Arrest" : "Fine")} complete. Reward: {_currentReward}");
         }
 
         /// <summary>Call this from UI button to continue patrol.</summary>

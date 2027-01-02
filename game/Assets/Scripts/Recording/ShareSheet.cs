@@ -38,7 +38,7 @@ namespace MobileRP.Recording
 #if UNITY_ANDROID && !UNITY_EDITOR
             StartCoroutine(ShareVideoRoutine(videoPath, subject, text, onComplete));
 #else
-            Debug.Log($"[MobileRP] ShareVideo stub: {videoPath}");
+            UnityEngine.Debug.Log($"[MobileRP] ShareVideo stub: {videoPath}");
             onComplete?.Invoke(true);
 #endif
         }
@@ -49,7 +49,7 @@ namespace MobileRP.Recording
             // Ensure we have a valid file
             if (!System.IO.File.Exists(videoPath))
             {
-                Debug.LogError($"[MobileRP] ShareVideo: file not found at {videoPath}");
+                UnityEngine.Debug.LogError($"[MobileRP] ShareVideo: file not found at {videoPath}");
                 onComplete?.Invoke(false);
                 yield break;
             }
@@ -80,7 +80,7 @@ namespace MobileRP.Recording
                     }
                     catch (System.Exception ex)
                     {
-                        Debug.LogError("[MobileRP] ShareVideo: failed to start share activity: " + ex.Message);
+                        UnityEngine.Debug.LogError("[MobileRP] ShareVideo: failed to start share activity: " + ex.Message);
                         onComplete?.Invoke(false);
                         yield break;
                     }
@@ -94,3 +94,4 @@ namespace MobileRP.Recording
 #endif
     }
 }
+

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -32,7 +32,7 @@ namespace MobileRP.Debug
             _dayNight = FindObjectOfType<DayNight>();
             if (_dayNight == null)
             {
-                Debug.LogError("[MobileRP] DayNightPerfTest: DayNight component not found in scene.");
+                UnityEngine.Debug.LogError("[MobileRP] DayNightPerfTest: DayNight component not found in scene.");
                 enabled = false;
                 return;
             }
@@ -66,7 +66,7 @@ namespace MobileRP.Debug
             _dayNight.autoAdvance = true;
             _dayNight.SetHour(12f); // Start at noon
 
-            Debug.Log("[MobileRP] DayNightPerfTest: Starting measurement for " + sampleDuration + " seconds.");
+            UnityEngine.Debug.Log("[MobileRP] DayNightPerfTest: Starting measurement for " + sampleDuration + " seconds.");
 
             float endTime = Time.unscaledTime + sampleDuration;
             while (Time.unscaledTime < endTime)
@@ -97,7 +97,7 @@ namespace MobileRP.Debug
             WriteResults(avgFrameTimeMs, _peakMemoryMB, apkSizeMB, fps);
 
             _running = false;
-            Debug.Log("[MobileRP] DayNightPerfTest: Complete. Avg frame: " + avgFrameTimeMs.ToString("F2") + " ms (" + fps.ToString("F1") + " FPS), Peak memory: " + _peakMemoryMB.ToString("F1") + " MB");
+            UnityEngine.Debug.Log("[MobileRP] DayNightPerfTest: Complete. Avg frame: " + avgFrameTimeMs.ToString("F2") + " ms (" + fps.ToString("F1") + " FPS), Peak memory: " + _peakMemoryMB.ToString("F1") + " MB");
         }
 
         private float ReadApkSizeFromBuildLog()
@@ -153,7 +153,7 @@ namespace MobileRP.Debug
                 writer.WriteLine($"Memory Budget: {(peakMemoryMB <= 1500f ? "PASS" : "FAIL")} (need <= 1500 MB)");
                 writer.WriteLine($"APK Size Budget: {(apkSizeMB <= 200f || apkSizeMB == 0 ? "PASS" : "FAIL")} (need <= 200 MB)");
             }
-            Debug.Log("[MobileRP] DayNightPerfTest: Results written to " + logPath);
+            UnityEngine.Debug.Log("[MobileRP] DayNightPerfTest: Results written to " + logPath);
         }
 
         private void OnDestroy()
@@ -162,3 +162,4 @@ namespace MobileRP.Debug
         }
     }
 }
+

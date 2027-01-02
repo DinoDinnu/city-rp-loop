@@ -67,7 +67,7 @@ namespace MobileRP.Editor
                         _dayNight = Object.FindObjectOfType<DayNight>();
                         if (_dayNight == null)
                         {
-                            Debug.LogError("[MobileRP] DayNight component not found in scene.");
+                            UnityEngine.Debug.LogError("[MobileRP] DayNight component not found in scene.");
                             _state = CaptureState.Done;
                             break;
                         }
@@ -87,7 +87,7 @@ namespace MobileRP.Editor
                     if (_frameWait >= FramesToWait)
                     {
                         CaptureScreenshot(DayPath);
-                        Debug.Log("[MobileRP] Captured day screenshot.");
+                        UnityEngine.Debug.Log("[MobileRP] Captured day screenshot.");
                         _state = CaptureState.CaptureNight;
                         _frameWait = 0;
                     }
@@ -104,7 +104,7 @@ namespace MobileRP.Editor
                     if (_frameWait >= FramesToWait)
                     {
                         CaptureScreenshot(NightPath);
-                        Debug.Log("[MobileRP] Captured night screenshot.");
+                        UnityEngine.Debug.Log("[MobileRP] Captured night screenshot.");
                         _state = CaptureState.Done;
                     }
                     break;
@@ -112,7 +112,7 @@ namespace MobileRP.Editor
                 case CaptureState.Done:
                     EditorApplication.update -= UpdateCapture;
                     AssetDatabase.Refresh();
-                    Debug.Log("[MobileRP] Day/night screenshots saved to game/Screenshots/");
+                    UnityEngine.Debug.Log("[MobileRP] Day/night screenshots saved to game/Screenshots/");
                     break;
             }
         }
