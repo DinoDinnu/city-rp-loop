@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-files-path name="mobile_rp_clips" path="MobileRP/Clips" />
-    <external-files-path name="mobile_rp_screenshots" path="MobileRP/Screenshots" />
-    <cache-path name="mobile_rp_cache" path="MobileRP" />
-</paths>
