@@ -5,6 +5,7 @@ using MobileRP.Player;
 using MobileRP.Core;
 using MobileRP.NPC;
 using MobileRP.Vehicles;
+// Verified: MobileRP.Player (Wallet) and MobileRP.Vehicles (CarController) usings correct
 
 namespace MobileRP.Jobs
 {

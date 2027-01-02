@@ -1,74 +1,47 @@
 using UnityEngine;
-using MobileRP.Core;
 
 namespace MobileRP.Player
 {
     /// <summary>
-    /// Player money wallet. Persists via SettingsSave (PlayerPrefs).
-    /// Jobs and activities call Add/Remove to change balance.
+    /// Player wallet singleton. Persists balance to PlayerPrefs.
     /// </summary>
     public sealed class Wallet : MonoBehaviour
     {
-        public static Wallet Instance { get; private set; }
+        private const string PrefsKey = "MobileRP_Wallet";
+        private const int StartingBalance = 500;
 
-        private const string WalletKey = "MobileRP_Wallet";
+        private static Wallet _instance;
+        public static Wallet Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = FindObjectOfType<Wallet>();
+                    if (_instance == null)
+                    {
+                        var go = new GameObject("Wallet");
+                        _instance = go.AddComponent<Wallet>();
+                        DontDestroyOnLoad(go);
+                    }
+                }
+                return _instance;
+            }
+        }
+
         private int _money;
-
         public int Money => _money;
-        public event System.Action<int> OnMoneyChanged;
 
         private void Awake()
         {
-            if (Instance != null && Instance != this)
+            if (_instance != null && _instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
-            Instance = this;
+            _instance = this;
             DontDestroyOnLoad(gameObject);
             Load();
-        }
-
-        private void Load()
-        {
-            _money = PlayerPrefs.GetInt(WalletKey, 500); // starting money
-        }
-
-        private void Save()
-        {
-            PlayerPrefs.SetInt(WalletKey, _money);
-            PlayerPrefs.Save();
-        }
-
-        /// <summary>Add money (job reward, selling, etc.).</summary>
-        public void Add(int amount)
-        {
-            if (amount <= 0) return;
-            _money += amount;
-            OnMoneyChanged?.Invoke(_money);
-        }
-
-        /// <summary>Try to spend money. Returns true if successful.</summary>
-        public bool TrySpend(int amount)
-        {
-            if (amount <= 0) return true;
-            if (_money < amount) return false;
-            _money -= amount;
-            OnMoneyChanged?.Invoke(_money);
-            return true;
-        }
-
-        /// <summary>Force set (for cheats/debug).</summary>
-        public void Set(int amount)
-        {
-            _money = Mathf.Max(0, amount);
-            OnMoneyChanged?.Invoke(_money);
-        }
-
-        /// <summary>Set balance directly (save loading).</summary>
-        public void SetMoney(int amount)
-        {
-            Set(amount);
         }
 
         private void OnApplicationPause(bool pause)
@@ -79,6 +52,43 @@ namespace MobileRP.Player
         private void OnDestroy()
         {
             Save();
+        }
+
+        /// <summary>Add money (can be negative to spend).</summary>
+        public void Add(int amount)
+        {
+            _money = Mathf.Max(0, _money + amount);
+        }
+
+        /// <summary>Try to spend money. Returns true if successful.</summary>
+        public bool TrySpend(int amount)
+        {
+            if (_money >= amount)
+            {
+                _money -= amount;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Set money to exact value (clamped to >= 0).</summary>
+        public void Set(int value)
+        {
+            _money = Mathf.Max(0, value);
+        }
+
+        /// <summary>Alias for Set.</summary>
+        public void SetMoney(int value) => Set(value);
+
+        private void Save()
+        {
+            PlayerPrefs.SetInt(PrefsKey, _money);
+            PlayerPrefs.Save();
+        }
+
+        private void Load()
+        {
+            _money = PlayerPrefs.GetInt(PrefsKey, StartingBalance);
         }
     }
 }

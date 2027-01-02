@@ -1,6 +1,8 @@
 using UnityEngine;
 using TMPro;
 using MobileRP.Core;
+using MobileRP.Player;
+using MobileRP.Vehicles;
 
 namespace MobileRP.NPC
 {
