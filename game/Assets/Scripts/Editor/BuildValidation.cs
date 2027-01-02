@@ -52,7 +52,14 @@ namespace MobileRP.Editor
                 if (method != null)
                 {
                     object value = method.Invoke(null, new object[] { BuildTargetGroup.Android });
-                    if (value != null) return value.ToString();
+                    if (value != null)
+                    {
+                        string name = value.ToString();
+                        // The internal API may return enum value 0 ("Unknown") when no default
+                        // is set; don't short-circuit on that—fall through to the serialized asset.
+                        if (!string.Equals(name, "Unknown", StringComparison.OrdinalIgnoreCase))
+                            return name;
+                    }
                 }
             }
             catch (Exception e)
