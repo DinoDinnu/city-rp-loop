@@ -19,13 +19,13 @@ namespace MobileRP.Editor
             if (report.summary.platform != BuildTarget.Android)
                 return;
 
-            var format = EditorUserBuildSettings.androidTextureCompressionFormat;
-            const AndroidTextureCompressionFormat RequiredFormat = AndroidTextureCompressionFormat.ASTC;
+            var format = EditorUserBuildSettings.androidBuildSubtarget;
+            const MobileTextureSubtarget RequiredFormat = MobileTextureSubtarget.ASTC;
 
             if (format != RequiredFormat)
             {
                 string msg = $"[MobileRP] Build validation failed: Android texture compression format is {format}, but ASTC is required. " +
-                    $"Set 'EditorUserBuildSettings.androidTextureCompressionFormat = AndroidTextureCompressionFormat.ASTC' " +
+                    $"Set 'EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC' " +
                     $"or configure in Project Settings > Player > Android > Texture Compression.";
                 Debug.LogError(msg);
                 throw new BuildFailedException(msg);

@@ -166,4 +166,80 @@ namespace MobileRP.UI
             return p;
         }
     }
+
+    /// <summary>
+    /// Runtime manager for HUD layouts and the active preset. Persists through SaveLoad.
+    /// </summary>
+    public sealed class HUDPresets : MonoBehaviour
+    {
+        public static HUDPresets Instance { get; private set; }
+
+        [SerializeField] private int activePresetIndex = 0;
+
+        private readonly List<HUDPreset> _presets = new List<HUDPreset>();
+
+        public int ActivePresetIndex => activePresetIndex;
+        public IReadOnlyList<HUDPreset> Presets => _presets;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            EnsureDefaults();
+        }
+
+        private void EnsureDefaults()
+        {
+            if (_presets.Count == 0)
+                _presets.AddRange(HUDPresetLibrary.GetBuiltInPresets());
+        }
+
+        /// <summary>Returns each stored preset serialized as JSON.</summary>
+        public string[] GetAllPresetsJson()
+        {
+            EnsureDefaults();
+            var result = new string[_presets.Count];
+            for (int i = 0; i < _presets.Count; i++)
+                result[i] = JsonUtility.ToJson(_presets[i]);
+            return result;
+        }
+
+        /// <summary>Replaces stored presets from JSON strings produced by GetAllPresetsJson.</summary>
+        public void LoadPresetsFromJson(string[] presetsJson)
+        {
+            if (presetsJson == null || presetsJson.Length == 0) return;
+            _presets.Clear();
+            foreach (string json in presetsJson)
+            {
+                if (string.IsNullOrEmpty(json)) continue;
+                try
+                {
+                    var preset = JsonUtility.FromJson<HUDPreset>(json);
+                    if (preset != null) _presets.Add(preset);
+                }
+                catch (System.Exception)
+                {
+                    // Skip malformed presets and keep loading the rest.
+                }
+            }
+            if (_presets.Count == 0) _presets.AddRange(HUDPresetLibrary.GetBuiltInPresets());
+        }
+
+        /// <summary>Selects the active preset by index (clamped to valid range).</summary>
+        public void SetActivePreset(int index)
+        {
+            EnsureDefaults();
+            activePresetIndex = Mathf.Clamp(index, 0, Mathf.Max(0, _presets.Count - 1));
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+    }
 }

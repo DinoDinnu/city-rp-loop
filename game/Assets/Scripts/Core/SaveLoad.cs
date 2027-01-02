@@ -1,5 +1,10 @@
 using UnityEngine;
 using System.Collections.Generic;
+using MobileRP.NPC;
+using MobileRP.UI;
+using MobileRP.Player;
+using MobileRP.Jobs;
+using MobileRP.Crime;
 
 namespace MobileRP.Core
 {
@@ -190,8 +195,14 @@ namespace MobileRP.Core
         [System.Serializable]
         private class RelationshipsData
         {
-            public int[] npcIds;
+            public string[] npcIds;
             public float[] values;
+        }
+
+        [System.Serializable]
+        private class NpcMemoryList
+        {
+            public List<MemoryEntry> entries;
         }
 
         [System.Serializable]
@@ -243,7 +254,7 @@ namespace MobileRP.Core
         [System.Serializable]
         private class NpcMemoryData
         {
-            public int[] npcIds;
+            public string[] npcIds;
             public string[] memoryJsons;
         }
 
@@ -256,7 +267,7 @@ namespace MobileRP.Core
             var dict = relationships.GetAllRelationships();
             if (dict == null) return;
             int count = Mathf.Min(dict.Count, 100);
-            data.npcIds = new int[count];
+            data.npcIds = new string[count];
             data.values = new float[count];
             int i = 0;
             foreach (var kvp in dict)
@@ -277,9 +288,12 @@ namespace MobileRP.Core
             var data = JsonUtility.FromJson<RelationshipsData>(json);
             var relationships = Relationships.Instance;
             if (relationships == null) return;
-            for (int i = 0; i < data.npcIds.Length; i++)
+            if (data.npcIds == null || data.values == null) return;
+            int count = Mathf.Min(data.npcIds.Length, data.values.Length);
+            for (int i = 0; i < count; i++)
             {
-                relationships.SetRelationship(data.npcIds[i], data.values[i]);
+                if (string.IsNullOrEmpty(data.npcIds[i])) continue;
+                relationships.Set(data.npcIds[i], data.values[i]);
             }
         }
 
@@ -308,33 +322,20 @@ namespace MobileRP.Core
             hudPresets.SetActivePreset(data.activePresetIndex);
         }
 
-        /// <summary>Saves character identity from PlayerIdentity system.</summary>
+        /// <summary>Saves character identity via PlayerIdentityManager.</summary>
         public static void SaveCharacterIdentity()
         {
-            var identity = PlayerIdentity.Instance;
-            if (identity == null) return;
-            var data = new CharacterIdentityData
-            {
-                characterName = identity.CharacterName,
-                backstory = identity.Backstory,
-                voiceIndex = identity.VoiceIndex,
-                appearanceIndex = identity.AppearanceIndex
-            };
-            PlayerPrefs.SetString(CharacterIdentityKey, JsonUtility.ToJson(data));
+            var manager = PlayerIdentityManager.Instance;
+            if (manager == null) return;
+            manager.Save();
         }
 
-        /// <summary>Loads character identity into PlayerIdentity system.</summary>
+        /// <summary>Loads character identity via PlayerIdentityManager.</summary>
         public static void LoadCharacterIdentity()
         {
-            if (!PlayerPrefs.HasKey(CharacterIdentityKey)) return;
-            var json = PlayerPrefs.GetString(CharacterIdentityKey);
-            var data = JsonUtility.FromJson<CharacterIdentityData>(json);
-            var identity = PlayerIdentity.Instance;
-            if (identity == null) return;
-            identity.CharacterName = data.characterName;
-            identity.Backstory = data.backstory;
-            identity.VoiceIndex = data.voiceIndex;
-            identity.AppearanceIndex = data.appearanceIndex;
+            var manager = PlayerIdentityManager.Instance;
+            if (manager == null) return;
+            manager.Load();
         }
 
         /// <summary>Saves job progress from JobManager system.</summary>
@@ -438,41 +439,57 @@ namespace MobileRP.Core
             jobManager.SetActiveJob(data.jobType, data.jobDataJson);
         }
 
-        /// <summary>Saves NPC memory from NPCMemory system. Caps at 50 entries and truncates each memory JSON to 2 KB to limit save size.</summary>
+        /// <summary>Saves active NPC memories. Caps at 50 NPCs and truncates each memory JSON to 2 KB to limit save size.</summary>
         public static void SaveNpcMemory()
         {
-            var npcMemory = NPCMemory.Instance;
-            if (npcMemory == null) return;
-            var data = new NpcMemoryData();
-            var memories = npcMemory.GetAllMemories();
-            if (memories == null) return;
-            int count = Mathf.Min(memories.Count, 50);
-            data.npcIds = new int[count];
-            data.memoryJsons = new string[count];
-            int i = 0;
-            foreach (var kvp in memories)
+            var activeMemories = UnityEngine.Object.FindObjectsOfType<NPCMemory>();
+            if (activeMemories == null || activeMemories.Length == 0) return;
+            int count = Mathf.Min(activeMemories.Length, 50);
+            var data = new NpcMemoryData
             {
-                if (i >= count) break;
-                data.npcIds[i] = kvp.Key;
-                string json = kvp.Value;
+                npcIds = new string[count],
+                memoryJsons = new string[count]
+            };
+            for (int i = 0; i < count; i++)
+            {
+                var npcMemory = activeMemories[i];
+                if (npcMemory == null) continue;
+                data.npcIds[i] = npcMemory.NpcId;
+                string json = JsonUtility.ToJson(new NpcMemoryList { entries = npcMemory.GetMemoriesSnapshot() });
                 if (json.Length > 2048) json = json.Substring(0, 2048);
                 data.memoryJsons[i] = json;
-                i++;
             }
             PlayerPrefs.SetString(NpcMemoryKey, JsonUtility.ToJson(data));
         }
 
-        /// <summary>Loads NPC memory into NPCMemory system.</summary>
+        /// <summary>Loads saved memories into matching active NPCMemory components.</summary>
         public static void LoadNpcMemory()
         {
             if (!PlayerPrefs.HasKey(NpcMemoryKey)) return;
             var json = PlayerPrefs.GetString(NpcMemoryKey);
             var data = JsonUtility.FromJson<NpcMemoryData>(json);
-            var npcMemory = NPCMemory.Instance;
-            if (npcMemory == null) return;
-            for (int i = 0; i < data.npcIds.Length; i++)
+            if (data == null || data.npcIds == null || data.memoryJsons == null) return;
+            int count = Mathf.Min(data.npcIds.Length, data.memoryJsons.Length);
+            var activeMemories = UnityEngine.Object.FindObjectsOfType<NPCMemory>();
+            if (activeMemories == null) return;
+            foreach (var npcMemory in activeMemories)
             {
-                npcMemory.SetMemory(data.npcIds[i], data.memoryJsons[i]);
+                if (npcMemory == null) continue;
+                string npcId = npcMemory.NpcId;
+                for (int i = 0; i < count; i++)
+                {
+                    if (data.npcIds[i] != npcId) continue;
+                    try
+                    {
+                        var list = JsonUtility.FromJson<NpcMemoryList>(data.memoryJsons[i]);
+                        npcMemory.RestoreMemories(list != null ? list.entries : null);
+                    }
+                    catch (System.Exception)
+                    {
+                        // Ignore a malformed/truncated memory blob and keep loading others.
+                    }
+                    break;
+                }
             }
         }
     }

@@ -242,7 +242,7 @@ namespace MobileRP.City
             float cs = Mathf.Cos(rad);
             float sn = Mathf.Sin(rad);
 
-            Vector3 localCorners = new Vector3[4]
+            Vector3[] localCorners = new Vector3[4]
             {
                 new Vector3(-half, 0f, -half),
                 new Vector3( half, 0f, -half),

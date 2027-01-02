@@ -81,7 +81,7 @@ namespace MobileRP.UI
             try
             {
                 var data = SettingsSave.Load();
-                if (data != null) _currentTextSize = data.uiTextSize;
+                if (data != null) _currentTextSize = data.textSizeScale;
             }
             catch (System.Exception)
             {
@@ -103,8 +103,9 @@ namespace MobileRP.UI
 
         private void OnSettingsChanged(SettingsData data)
         {
-            if (Mathf.Approximately(_currentTextSize, data.uiTextSize)) return;
-            _currentTextSize = data.uiTextSize;
+            if (data == null) return;
+            if (Mathf.Approximately(_currentTextSize, data.textSizeScale)) return;
+            _currentTextSize = data.textSizeScale;
             ApplyTextSize();
         }
 

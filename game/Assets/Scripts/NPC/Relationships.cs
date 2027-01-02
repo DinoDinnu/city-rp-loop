@@ -45,6 +45,9 @@ namespace MobileRP.NPC
             _lastDecayHour = currentDay;
         }
 
+        /// <summary>Read-only view of all stored relationships for save/load and UI.</summary>
+        public IReadOnlyDictionary<string, float> GetAllRelationships() => _relationships;
+
         /// <summary>Get relationship value for an NPC (by NPC ID). Returns 0 if unknown.</summary>
         public float Get(string npcId)
         {

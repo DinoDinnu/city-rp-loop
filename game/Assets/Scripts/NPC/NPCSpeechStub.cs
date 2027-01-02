@@ -20,6 +20,9 @@ namespace MobileRP.NPC
         private float _hideTime;
         private Camera _mainCam;
 
+        /// <summary>Raised when an NPC says a line; used by highlight detection.</summary>
+        public event System.Action<string> OnFunnyReaction;
+
         private void Awake()
         {
             _mainCam = Camera.main;
@@ -46,6 +49,7 @@ namespace MobileRP.NPC
         /// <summary>Show a speech line. Called by NPC brain when reacting to player.</summary>
         public void Say(string line)
         {
+            if (!string.IsNullOrEmpty(line)) OnFunnyReaction?.Invoke(line);
             if (_bubbleInstance == null || _text == null) return;
             _text.text = line;
             _bubbleInstance.SetActive(true);

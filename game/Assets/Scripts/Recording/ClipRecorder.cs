@@ -77,6 +77,12 @@ namespace MobileRP.Recording
             LogMemoryEstimate();
         }
 
+        private void LogMemoryEstimate()
+        {
+            float gpuMB = _bufferCapacity * recordWidth * recordHeight * 4 / (1024f * 1024f);
+            Debug.Log($"[MobileRP] ClipRecorder: Estimated GPU buffer memory {gpuMB:F1} MB ({_bufferCapacity} frames at {recordWidth}x{recordHeight}).");
+        }
+
         private void InitializeBuffers()
         {
             _frameBuffers = new RenderTexture[_bufferCapacity];
@@ -289,6 +295,7 @@ namespace MobileRP.Recording
             }
 
             onComplete?.Invoke(success, _outputPath);
+            return success;
         }
 
         private async Task<bool> EncodeWithVideoEncoder(List<Texture2D> frames, float duration)

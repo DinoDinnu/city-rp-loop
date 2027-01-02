@@ -148,6 +148,27 @@ namespace MobileRP.Player
             OnHealthChanged?.Invoke(_health);
         }
 
+        /// <summary>Set hunger directly (save loading).</summary>
+        public void SetHunger(float value)
+        {
+            _hunger = Mathf.Clamp(value, 0f, 100f);
+            OnHungerChanged?.Invoke(_hunger);
+        }
+
+        /// <summary>Set energy directly (save loading).</summary>
+        public void SetEnergy(float value)
+        {
+            _energy = Mathf.Clamp(value, 0f, 100f);
+            OnEnergyChanged?.Invoke(_energy);
+        }
+
+        /// <summary>Set health directly (save loading).</summary>
+        public void SetHealth(float value)
+        {
+            _health = Mathf.Clamp(value, 0f, 100f);
+            OnHealthChanged?.Invoke(_health);
+        }
+
         private void Load()
         {
             _hunger = PlayerPrefs.GetFloat("MobileRP_Hunger", 100f);

@@ -37,6 +37,10 @@ namespace MobileRP.Vehicles
 
         public bool IsDriven { get; private set; }
         public float Speed => _speed;
+        /// <summary>Signed speed in m/s (alias used by highlight detection).</summary>
+        public float CurrentSpeed => Mathf.Abs(_speed);
+        /// <summary>Raised on collisions with the world; parameter is impact impulse magnitude.</summary>
+        public event System.Action<float> OnCollisionImpact;
 
         private void Awake()
         {
@@ -99,13 +103,15 @@ namespace MobileRP.Vehicles
                          Mathf.Sign(_speed) * Time.fixedDeltaTime;
             transform.Rotate(0f, turn, 0f, Space.World);
 
-#if UNITY_2022_1_OR_NEWER
-            _rb.linearVelocity = transform.forward * _speed +
-                                 Vector3.up * Mathf.Max(_rb.linearVelocity.y, -20f);
-#else
             _rb.velocity = transform.forward * _speed +
                            Vector3.up * Mathf.Max(_rb.velocity.y, -20f);
-#endif
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (collision == null) return;
+            float impact = collision.impulse.magnitude;
+            if (impact > 0f) OnCollisionImpact?.Invoke(impact);
         }
     }
 }

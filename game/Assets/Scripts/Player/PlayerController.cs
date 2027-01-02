@@ -16,6 +16,9 @@ namespace MobileRP.Player
         private TouchInput _input;
         private float _verticalVel;
 
+        /// <summary>True while the player is moving at near-full stick deflection.</summary>
+        public bool IsRunning => _input != null && _input.Move.sqrMagnitude > 0.8f;
+
         private void Awake()
         {
             _cc = GetComponent<CharacterController>();

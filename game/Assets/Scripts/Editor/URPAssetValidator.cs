@@ -1,9 +1,7 @@
 using UnityEngine;
-using System.Linq;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEditor;
-using UnityEditor.Rendering;
 using System.IO;
 
 namespace MobileRP.Editor
@@ -59,45 +57,68 @@ namespace MobileRP.Editor
                 Debug.Log($"[URPValidator] URPMobileRenderer.asset script OK: {rendererScript.GetClass()} (GUID: {AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(rendererScript))})");
             }
 
-            // 2. Verify renderer data list on pipeline asset
-            var rendererList = urpAsset.scriptableRendererData;
-            bool hasRenderer = rendererList != null && rendererList.Contains(rendererData);
-            if (!hasRenderer)
+            // 2. Verify renderer data list on pipeline asset via SerializedObject
+            // (URP exposes m_RendererDataList/m_DefaultRendererIndex as serialized fields,
+            // not as public properties in Unity 2022.3).
+            var serializedAsset = new SerializedObject(urpAsset);
+            var rendererListProp = serializedAsset.FindProperty("m_RendererDataList");
+            var rendererIndexProp = serializedAsset.FindProperty("m_DefaultRendererIndex");
+
+            bool hasRenderer = false;
+            if (rendererListProp != null && rendererListProp.isArray)
             {
-                Debug.LogWarning("[URPValidator] URPMobile.asset does not reference URPMobileRenderer.asset in scriptableRendererData. Fixing...");
-                var newList = new System.Collections.Generic.List<ScriptableRendererData>(rendererList ?? new ScriptableRendererData[0]);
-                if (!newList.Contains(rendererData)) newList.Add(rendererData);
-                urpAsset.scriptableRendererData = newList;
-                EditorUtility.SetDirty(urpAsset);
+                for (int i = 0; i < rendererListProp.arraySize; i++)
+                {
+                    if (rendererListProp.GetArrayElementAtIndex(i).objectReferenceValue == rendererData)
+                    {
+                        hasRenderer = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!hasRenderer && rendererListProp != null && rendererListProp.isArray)
+            {
+                Debug.LogWarning("[URPValidator] URPMobile.asset does not reference URPMobileRenderer.asset in m_RendererDataList. Fixing...");
+                int index = rendererListProp.arraySize;
+                rendererListProp.InsertArrayElementAtIndex(index);
+                rendererListProp.GetArrayElementAtIndex(index).objectReferenceValue = rendererData;
                 anyFixed = true;
+            }
+            else if (hasRenderer)
+            {
+                Debug.Log("[URPValidator] URPMobile.asset m_RendererDataList references URPMobileRenderer.asset OK.");
             }
             else
             {
-                Debug.Log("[URPValidator] URPMobile.asset scriptableRendererData references URPMobileRenderer.asset OK.");
+                Debug.LogWarning("[URPValidator] URPMobile.asset has no m_RendererDataList property; skipping renderer list check.");
             }
 
-            // 3. Verify GraphicsSettings.customRenderPipeline points to URPMobile.asset
-            var graphicsSettings = GraphicsSettings.GetGraphicsSettings();
-            var currentPipeline = graphicsSettings.customRenderPipeline;
+            // 4. Verify default renderer index
+            if (rendererIndexProp != null && rendererIndexProp.intValue != 0)
+            {
+                Debug.LogWarning("[URPValidator] URPMobile.asset default renderer index not 0. Fixing...");
+                rendererIndexProp.intValue = 0;
+                anyFixed = true;
+            }
+
+            if (serializedAsset.ApplyModifiedPropertiesWithoutUndo())
+            {
+                EditorUtility.SetDirty(urpAsset);
+                anyFixed = true;
+            }
+
+            // 3. Verify GraphicsSettings default render pipeline points to URPMobile.asset
+            var currentPipeline = GraphicsSettings.defaultRenderPipeline;
             if (currentPipeline != urpAsset)
             {
-                Debug.LogWarning("[URPValidator] GraphicsSettings.customRenderPipeline does not point to URPMobile.asset. Fixing...");
-                graphicsSettings.customRenderPipeline = urpAsset;
-                EditorUtility.SetDirty(graphicsSettings);
+                Debug.LogWarning("[URPValidator] GraphicsSettings.defaultRenderPipeline does not point to URPMobile.asset. Fixing...");
+                GraphicsSettings.defaultRenderPipeline = urpAsset;
                 anyFixed = true;
             }
             else
             {
-                Debug.Log("[URPValidator] GraphicsSettings.customRenderPipeline correctly points to URPMobile.asset.");
-            }
-
-            // 4. Verify active renderer index
-            if (urpAsset.scriptableRendererData.Count > 0 && urpAsset.rendererDataIndex != 0)
-            {
-                Debug.LogWarning("[URPValidator] URPMobile.asset rendererDataIndex not 0. Fixing...");
-                urpAsset.rendererDataIndex = 0;
-                EditorUtility.SetDirty(urpAsset);
-                anyFixed = true;
+                Debug.Log("[URPValidator] GraphicsSettings.defaultRenderPipeline correctly points to URPMobile.asset.");
             }
 
             if (anyFixed)

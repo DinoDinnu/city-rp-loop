@@ -17,6 +17,8 @@ namespace MobileRP.Events
     /// </summary>
     public sealed class EventPackSystem : MonoBehaviour
     {
+        public static EventPackSystem Instance { get; private set; }
+
         [Header("Event Pack Definitions")]
         [SerializeField] private EventPackDef[] _eventPacks;
 
@@ -25,8 +27,22 @@ namespace MobileRP.Events
         [SerializeField] private DayNight _dayNight;
 
         private readonly Dictionary<string, EventPackRuntime> _loadedPacks = new Dictionary<string, EventPackRuntime>();
+        private readonly Dictionary<string, object> _registeredPacks = new Dictionary<string, object>();
         private readonly HashSet<string> _activeEvents = new HashSet<string>();
         private Coroutine _checkRoutine;
+
+        /// <summary>Registers an event pack component (e.g., CricketPack) with the manager.</summary>
+        public void RegisterPack(string packId, object pack)
+        {
+            if (string.IsNullOrEmpty(packId)) return;
+            _registeredPacks[packId] = pack;
+        }
+
+        /// <summary>Unregisters an event pack component.</summary>
+        public void UnregisterPack(string packId)
+        {
+            if (!string.IsNullOrEmpty(packId)) _registeredPacks.Remove(packId);
+        }
 
         public IReadOnlyCollection<string> ActiveEvents => _activeEvents;
         public event Action<string, bool> OnEventToggled; // eventId, enabled
@@ -34,11 +50,12 @@ namespace MobileRP.Events
         private void Awake()
         {
             // Ensure singleton-like behavior
-            if (FindObjectsOfType<EventPackSystem>().Length > 1)
+            if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
+            Instance = this;
             DontDestroyOnLoad(gameObject);
         }
 
@@ -304,6 +321,8 @@ namespace MobileRP.Events
             if (_checkRoutine != null) StopCoroutine(_checkRoutine);
             foreach (var kvp in _loadedPacks) UnloadPack(kvp.Value);
             _loadedPacks.Clear();
+            _registeredPacks.Clear();
+            if (Instance == this) Instance = null;
         }
 
         [Serializable]

@@ -23,6 +23,29 @@ namespace MobileRP.Crime
         public event System.Action OnMaxStarsReached;
         public event System.Action OnWantedCleared;
 
+        /// <summary>Alias used by gameplay systems that refer to wanted stars as "level".</summary>
+        public int CurrentLevel => CurrentStars;
+        /// <summary>Alias event for systems listening to wanted-level changes.</summary>
+        public event System.Action<int> OnWantedLevelChanged
+        {
+            add => OnStarsChanged += value;
+            remove => OnStarsChanged -= value;
+        }
+        /// <summary>Save/load alias for wanted stars.</summary>
+        public int CurrentWantedLevel
+        {
+            get => CurrentStars;
+            set => SetStars(value);
+        }
+        /// <summary>Save/load alias for the decay cooldown timer.</summary>
+        public float WantedCooldownTimer
+        {
+            get => _decayTimer;
+            set => _decayTimer = value;
+        }
+        /// <summary>Overall public reputation (persisted by SaveLoad).</summary>
+        public float Reputation { get; set; }
+
         private float _lastCrimeTime;
         private float _decayTimer;
         private bool _decaying;

@@ -2,12 +2,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Diagnostics;
+using Stopwatch = System.Diagnostics.Stopwatch;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using System.Collections;
+using Object = UnityEngine.Object;
+using Debug = UnityEngine.Debug;
 
 namespace MobileRP.Core
 {

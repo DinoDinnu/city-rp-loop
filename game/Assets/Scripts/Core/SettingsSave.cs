@@ -66,6 +66,9 @@ namespace MobileRP.Core
     {
         private const string Key = "MobileRP_Settings";
 
+        /// <summary>Raised after settings are saved so live UI/systems can refresh.</summary>
+        public static event System.Action<SettingsData> OnSettingsChanged;
+
         public static SettingsData Load()
         {
             if (PlayerPrefs.HasKey(Key))
@@ -84,8 +87,10 @@ namespace MobileRP.Core
 
         public static void Save(SettingsData data)
         {
+            if (data == null) return;
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
             PlayerPrefs.Save();
+            OnSettingsChanged?.Invoke(data);
         }
     }
 }

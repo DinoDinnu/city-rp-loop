@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Profiling;
 using Debug = UnityEngine.Debug;
 
-namespace MobileRP.Debug
+namespace MobileRP.Diagnostics
 {
     /// <summary>
     /// Runtime component to measure average frame time and peak memory over a short test.

@@ -65,6 +65,12 @@ namespace MobileRP.Player
             OnMoneyChanged?.Invoke(_money);
         }
 
+        /// <summary>Set balance directly (save loading).</summary>
+        public void SetMoney(int amount)
+        {
+            Set(amount);
+        }
+
         private void OnApplicationPause(bool pause)
         {
             if (pause) Save();

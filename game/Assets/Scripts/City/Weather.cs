@@ -136,7 +136,7 @@ namespace MobileRP.City
             _rainAudio.playOnAwake = false;
             _rainAudio.spatialBlend = 0f; // 2D ambient
             if (rainMixerGroup != null) _rainAudio.outputAudioMixerGroup = rainMixerGroup;
-            else if (AudioSettings.Instance != null) _rainAudio.outputAudioMixerGroup = AudioSettings.Instance.GetGroup("Ambient");
+            else if (MobileRP.Audio.AudioSettings.Instance != null) _rainAudio.outputAudioMixerGroup = MobileRP.Audio.AudioSettings.Instance.GetGroup("Ambient");
             _rainAudio.volume = 0f;
         }
 

@@ -11,6 +11,43 @@ namespace MobileRP.Jobs
     {
         public static JobManager Instance { get; private set; }
 
+        /// <summary>True while any job is active.</summary>
+        public bool HasActiveJob => IsAnyJobActive();
+
+        /// <summary>Identifier of the active job type, or empty when idle.</summary>
+        public string ActiveJobType
+        {
+            get
+            {
+                if (IsTaxiJobActive()) return "taxi";
+                if (IsMechanicJobActive()) return "mechanic";
+                if (IsDeliveryJobActive()) return "delivery";
+                if (IsShopkeeperJobActive()) return "shopkeeper";
+                return string.Empty;
+            }
+        }
+
+        /// <summary>Serialized progress metadata for save/load.</summary>
+        public string CurrentJobId { get; set; } = string.Empty;
+        public int CurrentJobProgress { get; set; }
+        public string[] CompletedJobIds { get; set; } = new string[0];
+
+        /// <summary>Opaque job-specific state for save/load; job components currently keep state in memory.</summary>
+        public string GetActiveJobDataJson() => "{}";
+
+        /// <summary>Restores an active job by type after loading a save.</summary>
+        public void SetActiveJob(string jobType, string jobDataJson)
+        {
+            if (string.IsNullOrEmpty(jobType)) return;
+            string key = jobType.ToLowerInvariant();
+            StopAllJobs();
+            CurrentJobId = key;
+            if (key.Contains("taxi")) StartTaxiJob();
+            else if (key.Contains("mechanic")) StartMechanicJob();
+            else if (key.Contains("delivery")) StartDeliveryJob();
+            else if (key.Contains("shopkeeper")) StartShopkeeperJob();
+        }
+
         [Header("Jobs")]
         [SerializeField] private TaxiJob taxiJob;
         [SerializeField] private MechanicJob mechanicJob;

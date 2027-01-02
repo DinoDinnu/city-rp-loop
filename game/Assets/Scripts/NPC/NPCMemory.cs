@@ -21,6 +21,20 @@ namespace MobileRP.NPC
         private NPCData _npcData;
 
         public IReadOnlyList<MemoryEntry> Memories => _memories;
+        public string NpcId => _npcData != null && !string.IsNullOrEmpty(_npcData.npcId) ? _npcData.npcId : name;
+
+        /// <summary>Returns a copy of stored memories for serialization.</summary>
+        public List<MemoryEntry> GetMemoriesSnapshot() => new List<MemoryEntry>(_memories);
+
+        /// <summary>Replaces stored memories from a save snapshot.</summary>
+        public void RestoreMemories(List<MemoryEntry> entries)
+        {
+            _memories.Clear();
+            if (entries == null) return;
+            _memories.AddRange(entries);
+            if (_memories.Count > maxMemories)
+                _memories.RemoveRange(maxMemories, _memories.Count - maxMemories);
+        }
 
         private void Awake()
         {

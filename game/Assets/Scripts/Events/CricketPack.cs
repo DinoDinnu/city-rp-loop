@@ -361,7 +361,7 @@ namespace MobileRP.Events
             GameObject npc;
             if (prefab != null)
             {
-                npc = Instantiate(prefab, position + Vector3.up * 1f, Quaternion.identity);
+                npc = UnityEngine.Object.Instantiate(prefab, position + Vector3.up * 1f, Quaternion.identity);
             }
             else
             {
