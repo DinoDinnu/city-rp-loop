@@ -242,7 +242,8 @@ namespace MobileRP.Benchmarks
             {
                 for (int x = 0; x < PathGrid; x++)
                 {
-                    if ((x % 7 == 3 && y > 4) || (y % 9 == 5 && x > 6 && x < 26))
+                    if ((x % 7 == 3 && x <= 24 && y < 28) ||
+                        ((y == 10 || y == 20) && x >= 5 && x <= 27))
                         grid[y * PathGrid + x] = 1;
                 }
             }

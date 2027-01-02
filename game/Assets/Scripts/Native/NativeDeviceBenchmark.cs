@@ -60,7 +60,8 @@ namespace MobileRP.Native
             byte[] grid = new byte[32 * 32];
             for (int y = 0; y < 32; y++)
                 for (int x = 0; x < 32; x++)
-                    if ((x % 7 == 3 && y > 4) || (y % 9 == 5 && x > 6 && x < 26)) grid[y * 32 + x] = 1;
+                    if ((x % 7 == 3 && x <= 24 && y < 28) ||
+                        ((y == 10 || y == 20) && x >= 5 && x <= 27)) grid[y * 32 + x] = 1;
             int[] pathOut = new int[32 * 32 * 2];
 
             string[] systems = { "npc_scoring", "schedule_update", "chunk_planning", "grid_astar" };
