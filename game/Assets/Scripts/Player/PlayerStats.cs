@@ -31,6 +31,9 @@ namespace MobileRP.Player
         public event System.Action<float> OnHealthChanged;
 
         private float _lastGameHour;
+        private float _timeManagerRetryCooldown = 0f;
+        private const float RetryInterval = 2f; // seconds
+        private bool _timeManagerAvailable = true;
 
         private void Awake()
         {
@@ -51,7 +54,42 @@ namespace MobileRP.Player
 
         private void Update()
         {
-            float currentHour = TimeManager.CurrentHour;
+            float currentHour;
+            if (_timeManagerAvailable)
+            {
+                try
+                {
+                    currentHour = TimeManager.CurrentHour;
+                }
+                catch
+                {
+                    _timeManagerAvailable = false;
+                    _timeManagerRetryCooldown = RetryInterval;
+                    return;
+                }
+            }
+            else
+            {
+                _timeManagerRetryCooldown -= Time.deltaTime;
+                if (_timeManagerRetryCooldown <= 0f)
+                {
+                    _timeManagerAvailable = true;
+                    try
+                    {
+                        currentHour = TimeManager.CurrentHour;
+                    }
+                    catch
+                    {
+                        _timeManagerAvailable = false;
+                        _timeManagerRetryCooldown = RetryInterval;
+                        return;
+                    }
+                }
+                else
+                {
+                    return; // still cooling down
+                }
+            }
             float deltaHours = currentHour - _lastGameHour;
             if (deltaHours < 0f) deltaHours += 24f; // handle midnight wrap (forward only)
             if (Mathf.Abs(deltaHours) > 0.001f)
