@@ -63,9 +63,9 @@ namespace MobileRP.Editor
 
     /// <summary>
     /// Static build entry point for CI. Sets explicit Android target and builds.
-    /// Call from command line: -executeMethod MobileRP.Editor.BuildValidation.PerformBuild
+    /// Call from command line: -executeMethod MobileRP.Editor.CiBuildEntry.PerformBuild
     /// </summary>
-    public static class BuildValidation
+    public static class CiBuildEntry
     {
         public static void PerformBuild()
         {
