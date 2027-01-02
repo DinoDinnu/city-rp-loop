@@ -81,7 +81,7 @@ namespace MobileRP.Core
                 using (var packageManager = new AndroidJavaClass("android.content.pm.PackageManager"))
                 using (var context = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity"))
                 using (var pm = context.Call<AndroidJavaObject>("getPackageManager"))
-                using (var packageName = context.Call<string>("getPackageName"))
+                var packageName = context.Call<string>("getPackageName")
                 using (var packageInfo = pm.Call<AndroidJavaObject>("getPackageInfo", packageName, 0))
                 using (var applicationInfo = packageInfo.Get<AndroidJavaObject>("applicationInfo"))
                 {

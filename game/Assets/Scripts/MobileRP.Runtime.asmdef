@@ -9,7 +9,7 @@
     "Unity.TextMeshPro",
     "UnityEngine.UI"
   ],
-  "includePlatforms": [],
+  "includePlatforms": ["Android", "Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
   "overrideReferences": false,
