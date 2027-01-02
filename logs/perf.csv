@@ -1,0 +1,9 @@
+timestamp,system,backend,workload,iterations,total_ms,us_per_op,speedup_vs_csharp,keep_native,note
+2027-01-02T13:10:50Z,npc_scoring,csharp,"30 NPC batch x 13 actions",20000,55.301,2.765,1.000,baseline,"host benchmark (not a cheap Android device); R3 device rerun required"
+2027-01-02T13:10:50Z,npc_scoring,rust,"30 NPC batch x 13 actions",20000,12.760,0.638,4.334,yes,"host benchmark (not a cheap Android device); R3 device rerun required; keep Rust only if speedup >= 1.15x"
+2027-01-02T13:10:50Z,schedule_update,csharp,"30 NPC daily schedule batch",20000,45.501,2.275,1.000,baseline,"host benchmark (not a cheap Android device); R3 device rerun required"
+2027-01-02T13:10:50Z,schedule_update,rust,"30 NPC daily schedule batch",20000,15.716,0.786,2.895,yes,"host benchmark (not a cheap Android device); R3 device rerun required; keep Rust only if speedup >= 1.15x"
+2027-01-02T13:10:50Z,chunk_planning,csharp,"radius 2 (25 chunks), 3 loaded",10000,21.356,2.136,1.000,baseline,"host benchmark (not a cheap Android device); R3 device rerun required"
+2027-01-02T13:10:50Z,chunk_planning,rust,"radius 2 (25 chunks), 3 loaded",10000,6.083,0.608,3.511,yes,"host benchmark (not a cheap Android device); R3 device rerun required; keep Rust only if speedup >= 1.15x"
+2027-01-02T13:10:50Z,grid_astar,csharp,"32x32 grid, diagonal, walls",600,36.626,61.043,1.000,baseline,"host benchmark (not a cheap Android device); R3 device rerun required"
+2027-01-02T13:10:50Z,grid_astar,rust,"32x32 grid, diagonal, walls",600,7.079,11.798,5.174,yes,"host benchmark (not a cheap Android device); R3 device rerun required; keep Rust only if speedup >= 1.15x"
