@@ -8,6 +8,7 @@ namespace MobileRP.NPC
 {
     /// <summary>
     /// Simple speech stub: shows a subtitle bubble above an NPC for a few seconds.
+    /// Verified for vertical slice compilation (task 083).
     /// No voice audio yet - just text. Uses a world-space canvas that faces the camera.
     /// </summary>
     public sealed class NPCSpeechStub : MonoBehaviour
