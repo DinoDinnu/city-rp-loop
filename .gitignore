@@ -35,6 +35,7 @@ game/Builds/
 game/MemoryCaptures/
 game/Recordings/
 *.csproj
+!benchmarks/NativeBenchmark/NativeBenchmark.csproj
 *.sln
 *.user
 *.pidb

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);MRP_NATIVE_HOST</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>NativeBenchmark</AssemblyName>
+    <RootNamespace>MobileRP.Benchmarks</RootNamespace>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\game\Assets\Scripts\Native\NativeTypes.cs" Link="NativeTypes.cs" />
+    <Compile Include="..\..\game\Assets\Scripts\Native\NativeAlgorithms.cs" Link="NativeAlgorithms.cs" />
+    <Compile Include="..\..\game\Assets\Scripts\Native\NativeMethods.cs" Link="NativeMethods.cs" />
+    <Compile Include="..\..\game\Assets\Scripts\Native\NativeBridge.cs" Link="NativeBridge.cs" />
+  </ItemGroup>
+</Project>
