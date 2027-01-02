@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace MobileRP
 {
     /// <summary>
@@ -10,10 +8,10 @@ namespace MobileRP
     /// </summary>
     public static class Log
     {
-        public static void Write(string message) => Debug.Log($"[MobileRP] {message}");
-        public static void LogWarning(string message) => Debug.LogWarning($"[MobileRP] {message}");
-        public static void LogError(string message) => Debug.LogError($"[MobileRP] {message}");
+        public static void Write(string message) => UnityEngine.Debug.Log($"[MobileRP] {message}");
+        public static void LogWarning(string message) => UnityEngine.Debug.LogWarning($"[MobileRP] {message}");
+        public static void LogError(string message) => UnityEngine.Debug.LogError($"[MobileRP] {message}");
         public static void LogFormat(string format, params object[] args) =>
-            Debug.LogFormat($"[MobileRP] {format}", args);
+            UnityEngine.Debug.LogFormat($"[MobileRP] {format}", args);
     }
 }
