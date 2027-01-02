@@ -174,6 +174,13 @@ namespace MobileRP.Core
             return PlayerPrefs.GetInt(WalletKey, 500);
         }
 
+        /// <summary>Peeks at the current wallet amount without modifying it.</summary>
+        public static bool PeekWallet(out int wallet)
+        {
+            wallet = LoadWallet();
+            return true;
+        }
+
         /// <summary>Saves stats (hunger, energy, health) to PlayerPrefs.</summary>
         public static void SaveStats(float hunger, float energy, float health)
         {
