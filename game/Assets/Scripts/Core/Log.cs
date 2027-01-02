@@ -10,7 +10,7 @@ namespace MobileRP
     /// </summary>
     public static class Log
     {
-        public static void Log(string message) => Debug.Log($"[MobileRP] {message}");
+        public static void Write(string message) => Debug.Log($"[MobileRP] {message}");
         public static void LogWarning(string message) => Debug.LogWarning($"[MobileRP] {message}");
         public static void LogError(string message) => Debug.LogError($"[MobileRP] {message}");
         public static void LogFormat(string format, params object[] args) =>
