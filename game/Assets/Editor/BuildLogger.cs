@@ -51,7 +51,26 @@ namespace MobileRP.Editor
                 writer.WriteLine("Note: Run BuildMetricsCollector test scene on device to populate runtime metrics.");
             }
 
+            // Also write to game/Logs/daynight_perf.log for acceptance test
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string logsDir = Path.Combine(projectRoot, "Logs");
+            if (!Directory.Exists(logsDir))
+                Directory.CreateDirectory(logsDir);
+            string perfLogPath = Path.Combine(logsDir, "daynight_perf.log");
+            using (StreamWriter writer = new StreamWriter(perfLogPath, false))
+            {
+                writer.WriteLine("=== MobileRP Day/Night Performance Log ===");
+                writer.WriteLine($"Timestamp: {System.DateTime.UtcNow:u}");
+                writer.WriteLine($"Build Target: {report.summary.platform}");
+                writer.WriteLine($"APK/AAB Size: {sizeMB:F2} MB");
+                writer.WriteLine("Avg Frame Time (ms): PENDING");
+                writer.WriteLine("Peak Memory (MB): PENDING");
+                writer.WriteLine("");
+                writer.WriteLine("Note: Run DayNightPerfTest on device to populate runtime metrics.");
+            }
+
             Debug.Log($"[MobileRP] Build metrics logged to: {logPath}");
+            Debug.Log($"[MobileRP] Performance log written to: {perfLogPath}");
             Debug.Log($"[MobileRP] APK/AAB Size: {sizeMB:F2} MB");
         }
     }
