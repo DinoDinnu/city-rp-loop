@@ -206,7 +206,9 @@ def make_sandbox(base: Path) -> tuple[Path, Path]:
     for folder in ("game/Screenshots", "controller", "logs", "tasks/done"):
         (root / folder).mkdir(parents=True, exist_ok=True)
     (root / ".gitignore").write_text(
-        ".env\n.env.*\nSTOP\nlogs/rounds.jsonl\nlogs/blocked.txt\n", encoding="utf-8", newline="\n"
+        ".env\n.env.*\nSTOP\nlogs/rounds.jsonl\nlogs/blocked.txt\n"
+        "controller/heartbeat.txt\ncontroller/loop.lock\nlogs/loop.out\nlogs/watchdog.log\nlogs/incidents/\n",
+        encoding="utf-8", newline="\n",
     )
     (root / "GAME_BRIEF.md").write_text(
         (REPO_ROOT / "GAME_BRIEF.md").read_text(encoding="utf-8"), encoding="utf-8", newline="\n"

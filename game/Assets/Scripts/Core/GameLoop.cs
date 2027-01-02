@@ -83,11 +83,6 @@ namespace MobileRP.Core
             Debug.Log("[MobileRP] Vertical slice ready.");
         }
 
-        private void Update()
-        {
-            SaveLoad.UpdateAutosave();
-        }
-
         private void BuildCity()
         {
             if (mapGenerator == null) mapGenerator = FindObjectOfType<MapGenerator>();

@@ -1,20 +1,21 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using MobileRP.City;
-using MobileRP.NPC;
+using MobileRP.Native;
 
 namespace MobileRP.NPC
 {
     /// <summary>
     /// Utility AI: scores possible actions based on NPC needs, personality, and context.
-    /// Returns the highest-scoring action each decision tick.
+    /// Returns the highest-scoring action each decision tick. Scoring runs through
+    /// NativeBridge (optional Rust helper) with an identical pure-C# fallback.
     /// </summary>
     public sealed class UtilityAI
     {
         private readonly NPCData _data;
         private readonly NPCActions _actions;
         private readonly List<UtilityOption> _options = new List<UtilityOption>();
+        private readonly float[] _scores = new float[NativeAbi.ActionCount];
 
         public UtilityAI(NPCData data, NPCActions actions)
         {
@@ -25,79 +26,75 @@ namespace MobileRP.NPC
 
         private void BuildOptions()
         {
+            // Order must match NativeAbi action indices (Walk..Gossip).
             _options.Clear();
-            _options.Add(new UtilityOption("Walk", ScoreWalk, _actions.Walk));
-            _options.Add(new UtilityOption("Sit", ScoreSit, _actions.Sit));
-            _options.Add(new UtilityOption("Work", ScoreWork, _actions.Work));
-            _options.Add(new UtilityOption("Shop", ScoreShop, _actions.Shop));
-            _options.Add(new UtilityOption("Talk", ScoreTalk, _actions.Talk));
-            _options.Add(new UtilityOption("Eat", ScoreEat, _actions.Eat));
-            _options.Add(new UtilityOption("Drive", ScoreDrive, _actions.Drive));
-            _options.Add(new UtilityOption("Flee", ScoreFlee, _actions.Flee));
-            _options.Add(new UtilityOption("CallPolice", ScoreCallPolice, _actions.CallPolice));
-            _options.Add(new UtilityOption("Fight", ScoreFight, _actions.Fight));
-            _options.Add(new UtilityOption("Complain", ScoreComplain, _actions.Complain));
-            _options.Add(new UtilityOption("Laugh", ScoreLaugh, _actions.Laugh));
-            _options.Add(new UtilityOption("Gossip", ScoreGossip, _actions.Gossip));
+            _options.Add(new UtilityOption("Walk", _actions.Walk));
+            _options.Add(new UtilityOption("Sit", _actions.Sit));
+            _options.Add(new UtilityOption("Work", _actions.Work));
+            _options.Add(new UtilityOption("Shop", _actions.Shop));
+            _options.Add(new UtilityOption("Talk", _actions.Talk));
+            _options.Add(new UtilityOption("Eat", _actions.Eat));
+            _options.Add(new UtilityOption("Drive", _actions.Drive));
+            _options.Add(new UtilityOption("Flee", _actions.Flee));
+            _options.Add(new UtilityOption("CallPolice", _actions.CallPolice));
+            _options.Add(new UtilityOption("Fight", _actions.Fight));
+            _options.Add(new UtilityOption("Complain", _actions.Complain));
+            _options.Add(new UtilityOption("Laugh", _actions.Laugh));
+            _options.Add(new UtilityOption("Gossip", _actions.Gossip));
         }
 
         /// <summary>Selects and executes the best action. Returns true if an action ran.</summary>
         public bool DecideAndAct()
         {
-            float bestScore = float.MinValue;
-            UtilityOption bestOption = null;
+            NpcScoreInput input = BuildScoreInput();
+            NativeBridge.ScoreNpc(ref input, _scores);
 
-            foreach (var opt in _options)
+            float bestScore = float.MinValue;
+            int bestIndex = -1;
+            int count = _options.Count < _scores.Length ? _options.Count : _scores.Length;
+            for (int i = 0; i < count; i++)
             {
-                float score = opt.Score();
+                float score = _scores[i];
                 if (score > bestScore)
                 {
                     bestScore = score;
-                    bestOption = opt;
+                    bestIndex = i;
                 }
             }
 
-            if (bestOption != null && bestScore > 0.1f)
+            if (bestIndex >= 0 && bestScore > 0.1f)
             {
-                bestOption.Execute();
+                _options[bestIndex].Execute();
                 return true;
             }
             return false;
         }
 
-        // Scoring functions (0-1 range, higher = more urgent)
-        private float ScoreWalk() => _data.needs.social < 30f ? 0.3f : 0.1f;
-        private float ScoreSit() => _data.needs.energy < 40f ? 0.5f : 0.05f;
-        private float ScoreWork() => IsWorkTime() ? 0.8f : 0f;
-        private float ScoreShop() => _data.needs.hunger < 30f && !IsWorkTime() ? 0.6f : 0.1f;
-        private float ScoreTalk() => _data.needs.social < 40f && _data.personality.extraversion > 0.5f ? 0.4f : 0.1f;
-        private float ScoreEat() => _data.needs.hunger < 25f ? 0.9f : 0f;
-        private float ScoreDrive() => _data.job == JobType.TaxiDriver && IsWorkTime() ? 0.7f : 0f;
-        private float ScoreFlee() => _data.mood == Mood.Scared ? 0.95f : 0f;
-        private float ScoreCallPolice() => _data.mood == Mood.Scared && _data.personality.honesty > 0.6f ? 0.7f : 0f;
-        private float ScoreFight() => _data.mood == Mood.Angry && _data.personality.bravery > 0.7f ? 0.6f : 0f;
-        private float ScoreComplain() => _data.mood == Mood.Annoyed ? 0.5f : 0f;
-        private float ScoreLaugh() => _data.mood == Mood.Happy && _data.personality.extraversion > 0.5f ? 0.3f : 0f;
-        private float ScoreGossip() => _data.needs.social < 50f && _data.personality.curiosity > 0.5f ? 0.35f : 0f;
-
-        private bool IsWorkTime()
+        private NpcScoreInput BuildScoreInput()
         {
-            float hour = TimeManager.CurrentHour;
-            float workStart = _data.job == JobType.TaxiDriver ? 6f : 9f;
-            float workEnd = workStart + 8f;
-            return hour >= workStart && hour < workEnd;
+            return new NpcScoreInput
+            {
+                hunger = _data.needs.hunger,
+                energy = _data.needs.energy,
+                social = _data.needs.social,
+                extraversion = _data.personality.extraversion,
+                honesty = _data.personality.honesty,
+                bravery = _data.personality.bravery,
+                curiosity = _data.personality.curiosity,
+                hour = TimeManager.CurrentHour,
+                mood = (int)_data.mood,
+                job = (int)_data.job
+            };
         }
 
         private sealed class UtilityOption
         {
             public readonly string Name;
-            public readonly Func<float> Score;
-            public readonly Action Execute;
+            public readonly System.Action Execute;
 
-            public UtilityOption(string name, Func<float> score, Action execute)
+            public UtilityOption(string name, System.Action execute)
             {
                 Name = name;
-                Score = score;
                 Execute = execute;
             }
         }

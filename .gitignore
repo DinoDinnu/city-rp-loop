@@ -6,10 +6,23 @@ STOP
 # Loop runtime logs (kept locally, never committed)
 logs/rounds.jsonl
 logs/blocked.txt
+logs/watchdog.log
+logs/loop.out
+logs/incidents/
+logs/watchdog_state.json
+controller/heartbeat.txt
+controller/heartbeat.txt.tmp
+controller/loop.lock
+controller/loop.lock.tmp
 
 # Python
 __pycache__/
 *.pyc
+
+# Rust / benchmark build output
+native/target/
+benchmarks/**/bin/
+benchmarks/**/obj/
 
 # Unity generated / local-only folders
 game/Library/

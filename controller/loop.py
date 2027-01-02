@@ -65,6 +65,37 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def process_alive(pid: int) -> bool:
+    """Return True when a process with this PID exists (best effort, cross-platform)."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                return False
+            try:
+                code = ctypes.c_ulong()
+                if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                    return False
+                return code.value == 259  # STILL_ACTIVE
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
 def fmt_duration(seconds: float) -> str:
     total = max(0, int(seconds))
     hours, rem = divmod(total, 3600)
@@ -396,24 +427,67 @@ class RoundLogger:
 
 
 class Heartbeat(threading.Thread):
-    def __init__(self, interval: float, deadline: Deadline, control: Control):
+    """Writes controller/heartbeat.txt every 15s and prints a console heartbeat.
+
+    The watchdog reads heartbeat.txt to prove the loop process is alive and
+    making progress; a separate, frequent file write keeps that check accurate
+    even when the console heartbeat interval is set to 5 minutes.
+    """
+
+    FILE_INTERVAL_SECONDS = 15.0
+
+    def __init__(self, interval: float, deadline: Deadline, control: Control, root: Path | None = None):
         super().__init__(name="heartbeat", daemon=True)
         self.interval = max(0.1, float(interval))
         self.deadline = deadline
         self.control = control
+        self.root = root
+        self.path = (root / "controller" / "heartbeat.txt") if root is not None else None
         self._stop_event = threading.Event()
 
+    def write_file(self) -> None:
+        if self.path is None:
+            return
+        payload = {
+            "time": utc_now(),
+            "epoch": round(time.time(), 3),
+            "pid": os.getpid(),
+            "phase": self.control.phase,
+            "task": self.control.task,
+            "elapsed_seconds": round(self.deadline.elapsed(), 1),
+            "remaining_seconds": round(max(0.0, self.deadline.remaining()), 1),
+        }
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".txt.tmp")
+            tmp.write_text(json.dumps(payload, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
+
     def run(self) -> None:
-        while not self._stop_event.wait(self.interval):
-            print(
-                f"HEARTBEAT {utc_now()} elapsed={fmt_duration(self.deadline.elapsed())} "
-                f"remaining={fmt_duration(self.deadline.remaining())} "
-                f"phase={self.control.phase} task={self.control.task}",
-                flush=True,
-            )
+        self.write_file()
+        now = time.monotonic()
+        next_print = now + self.interval
+        next_file = now + self.FILE_INTERVAL_SECONDS
+        slice_seconds = max(0.05, min(1.0, self.interval, self.FILE_INTERVAL_SECONDS))
+        while not self._stop_event.wait(slice_seconds):
+            now = time.monotonic()
+            if now >= next_file:
+                self.write_file()
+                next_file = now + self.FILE_INTERVAL_SECONDS
+            if now >= next_print:
+                print(
+                    f"HEARTBEAT {utc_now()} elapsed={fmt_duration(self.deadline.elapsed())} "
+                    f"remaining={fmt_duration(self.deadline.remaining())} "
+                    f"phase={self.control.phase} task={self.control.task}",
+                    flush=True,
+                )
+                next_print = now + self.interval
 
     def stop(self) -> None:
         self._stop_event.set()
+        self.write_file()
 
 
 def _repair_unescaped_quotes(raw: str) -> str:
@@ -909,7 +983,43 @@ class Loop:
         self.failed_improvements: list[str] = []
         self.build_verifier = build_verifier
         interval = config.heartbeat_seconds if heartbeat_interval is None else heartbeat_interval
-        self.heartbeat = Heartbeat(interval, deadline, self.control)
+        self.heartbeat = Heartbeat(interval, deadline, self.control, root=self.root)
+        self.lock_path = self.root / "controller" / "loop.lock"
+        self._lock_owned = False
+
+    # ---------- process lock / heartbeat coordination with the watchdog ----------
+
+    def _read_running_lock_pid(self) -> int | None:
+        try:
+            data = json.loads(self.lock_path.read_text(encoding="utf-8"))
+            pid = int(data.get("pid", 0))
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return None
+        if pid > 0 and pid != os.getpid() and process_alive(pid):
+            return pid
+        return None
+
+    def _acquire_lock(self) -> None:
+        self.lock_path.parent.mkdir(parents=True, exist_ok=True)
+        other = self._read_running_lock_pid()
+        if other is not None:
+            raise LoopError(f"another loop process is already running (pid {other})")
+        payload = {"pid": os.getpid(), "started": utc_now()}
+        tmp = self.lock_path.with_suffix(".lock.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
+        os.replace(tmp, self.lock_path)
+        self._lock_owned = True
+
+    def _release_lock(self) -> None:
+        if not self._lock_owned:
+            return
+        try:
+            data = json.loads(self.lock_path.read_text(encoding="utf-8"))
+            if int(data.get("pid", 0)) == os.getpid():
+                self.lock_path.unlink(missing_ok=True)
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            pass
+        self._lock_owned = False
 
     # ---------- git / repository plumbing ----------
 
@@ -1034,6 +1144,11 @@ class Loop:
 
     def run(self) -> int:
         code = 0
+        try:
+            self._acquire_lock()
+        except LoopError as exc:
+            print(f"LOOP ERROR: {one_line(exc, 500)}", flush=True)
+            return 1
         self.heartbeat.start()
         try:
             self._preflight()
@@ -1070,6 +1185,7 @@ class Loop:
         finally:
             self.heartbeat.stop()
             self.heartbeat.join(timeout=1.0)
+            self._release_lock()
         return code
 
     def _task_loop(self) -> None:
@@ -1282,9 +1398,17 @@ class Loop:
             if change["action"] == "write":
                 new = change["content"]
                 if old is not None and new != old and len(old.splitlines()) >= 100:
-                    raise ChangeError(
-                        f"{rel} has {len(old.splitlines())} lines; rewriting a 100+ line file is forbidden, use edit"
-                    )
+                    # Allow compact in-place rewrites when most of the file is unchanged;
+                    # reject wholesale rewrites of large files (those must use edit).
+                    old_lines = old.splitlines()
+                    new_lines = new.splitlines()
+                    matcher = difflib.SequenceMatcher(None, old_lines, new_lines)
+                    same_ratio = matcher.ratio()
+                    if same_ratio < 0.5:
+                        raise ChangeError(
+                            f"{rel} has {len(old_lines)} lines; rewriting a 100+ line file is forbidden, "
+                            f"use edit (only {same_ratio:.0%} of lines match)"
+                        )
                 if old == new:
                     raise ChangeError(f"{rel}: write would not change the file")
             else:
@@ -1292,6 +1416,26 @@ class Loop:
                     raise ChangeError(f"{rel}: edit target does not exist")
                 search, replace = change["search"], change["replace"]
                 matches = old.count(search)
+                if matches == 0:
+                    # Tolerate trailing-whitespace drift by matching right-stripped lines once.
+                    old_lines = old.splitlines()
+                    search_lines = search.splitlines()
+                    if search_lines:
+                        wanted = [line.rstrip() for line in search_lines]
+                        found: int | None = None
+                        unique = True
+                        for i in range(0, len(old_lines) - len(search_lines) + 1):
+                            if [line.rstrip() for line in old_lines[i:i + len(search_lines)]] == wanted:
+                                if found is not None:
+                                    unique = False
+                                    break
+                                found = i
+                        if found is not None and unique:
+                            suffix = "\n" if search.endswith("\n") else ""
+                            search = "\n".join(old_lines[found:found + len(search_lines)]) + suffix
+                            matches = old.count(search)
+                            if matches == 1 and replace.endswith("\n") and not suffix:
+                                replace = replace[:-1]
                 if matches != 1:
                     raise ChangeError(f"{rel}: edit search must match exactly once, found {matches}")
                 new = old.replace(search, replace, 1)
@@ -1718,10 +1862,12 @@ class Loop:
         sha = self._commit_push(subject, body)
 
         # Build verification gate: the commit stays only if GitHub Actions succeeds.
+        self.control.set("build_gate", task_id)
         if self.build_verifier is not None:
             result, detail = self.build_verifier(sha)
         else:
             result, detail = self._wait_for_github_build(sha)
+        self.control.set("improvement", task_id)
         if result == "PASSED":
             self.logger.log(
                 task_id, "improvement_gate", 0, "github-actions",

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using MobileRP.Native;
 
 namespace MobileRP.City
 {
@@ -59,39 +60,48 @@ namespace MobileRP.City
             if (playerChunk == _lastPlayerChunk) return;
             _lastPlayerChunk = playerChunk;
 
-            // Determine chunks to keep
-            var keep = new HashSet<Vector2Int>();
-            for (int x = -loadRadiusChunks; x <= loadRadiusChunks; x++)
-            {
-                for (int z = -loadRadiusChunks; z <= loadRadiusChunks; z++)
-                {
-                    keep.Add(new Vector2Int(playerChunk.x + x, playerChunk.y + z));
-                }
-            }
-
-            // Load missing
-            foreach (var chunk in keep)
-            {
-                if (!_loadedChunks.Contains(chunk))
-                {
-                    _addressables.LoadChunk(chunk.x, chunk.y, success =>
-                    {
-                        if (success) _loadedChunks.Add(chunk);
-                    });
-                }
-            }
-
-            // Unload excess
-            var toRemove = new List<Vector2Int>();
+            // Plan load/unload lists through NativeBridge (Rust when present, identical C# fallback).
+            int radius = Mathf.Clamp(loadRadiusChunks, 0, 64);
+            int capacity = (2 * radius + 1) * (2 * radius + 1);
+            int loadedCount = _loadedChunks.Count;
+            int[] loadedXY = new int[loadedCount * 2];
+            int write = 0;
             foreach (var chunk in _loadedChunks)
             {
-                if (!keep.Contains(chunk))
-                {
-                    _addressables.UnloadChunk(chunk.x, chunk.y);
-                    toRemove.Add(chunk);
-                }
+                loadedXY[write++] = chunk.x;
+                loadedXY[write++] = chunk.y;
             }
-            foreach (var chunk in toRemove) _loadedChunks.Remove(chunk);
+            int[] loadXY = new int[capacity * 2];
+            int[] unloadXY = new int[Mathf.Max(1, loadedCount) * 2];
+            int code = NativeBridge.PlanChunks(
+                playerChunk.x, playerChunk.y, radius,
+                loadedXY, loadedCount,
+                loadXY, capacity,
+                unloadXY, loadedCount,
+                out int loadCount, out int unloadCount);
+            if (code != 0)
+            {
+                loadCount = 0;
+                unloadCount = 0;
+                Debug.LogWarning("[MobileRP] Chunk plan failed with code " + code);
+            }
+
+            for (int i = 0; i < loadCount; i++)
+            {
+                int cx = loadXY[i * 2];
+                int cz = loadXY[i * 2 + 1];
+                _addressables.LoadChunk(cx, cz, success =>
+                {
+                    if (success) _loadedChunks.Add(new Vector2Int(cx, cz));
+                });
+            }
+
+            for (int i = 0; i < unloadCount; i++)
+            {
+                var chunk = new Vector2Int(unloadXY[i * 2], unloadXY[i * 2 + 1]);
+                _addressables.UnloadChunk(chunk.x, chunk.y);
+                _loadedChunks.Remove(chunk);
+            }
 
             // Load skyline for far chunks (outside loadRadiusChunks + 1)
             // For simplicity, we just load one skyline prefab at far distance.
