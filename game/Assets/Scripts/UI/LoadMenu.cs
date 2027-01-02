@@ -41,8 +41,14 @@ namespace MobileRP.UI
             if (_slotContainer == null || _slotPrefab == null) return;
             foreach (Transform child in _slotContainer) Destroy(child.gameObject);
 
-            // Slot 0: autosave
-            CreateSlot(0, "Autosave", SaveLoad.HasSave());
+            // Slot 0: autosave - show wallet if save exists
+            bool hasAutosave = SaveLoad.HasSave();
+            string autosaveLabel = "Autosave";
+            if (hasAutosave && SaveLoad.PeekWallet(out int wallet))
+            {
+                autosaveLabel = $"Autosave: ₹{wallet}";
+            }
+            CreateSlot(0, autosaveLabel, hasAutosave);
             // Slots 1-3: manual saves (not implemented yet, show empty)
             for (int i = 1; i <= 3; i++)
             {
