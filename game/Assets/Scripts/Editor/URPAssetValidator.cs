@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEditor;
 using System.IO;
+
+#if UNITY_EDITOR
+using UnityEditor;
 
 namespace MobileRP.Editor
 {
@@ -140,3 +142,4 @@ namespace MobileRP.Editor
         private static bool ValidateMenuItem() => true;
     }
 }
+#endif
