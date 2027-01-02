@@ -104,6 +104,19 @@ namespace MobileRP.Benchmarks
                 nativeCalls = NativeBridge.NativeCalls;
             }
 
+            string parityError = null;
+            if (nativeAvailable)
+            {
+                parityError = CheckParity(npcInputs, npcScores, schedInputs, schedOutputs,
+                    loadedXY, loadedCount, loadOut, unloadOut, grid, pathOut);
+                if (parityError != null)
+                {
+                    Console.Error.WriteLine("PARITY FAILED: " + parityError);
+                    return 2;
+                }
+                Console.WriteLine("parity: rust and csharp outputs match");
+            }
+
             string stamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", Inv);
             string note = nativeAvailable
                 ? "host benchmark (not a cheap Android device); R3 device rerun required"
@@ -126,6 +139,63 @@ namespace MobileRP.Benchmarks
                     row.System, row.Backend, row.UsPerOp, row.Speedup, row.KeepNative));
             }
             return 0;
+        }
+
+        private static string CheckParity(
+            NpcScoreInput[] npcInputs, float[] npcScores,
+            ScheduleInput[] schedInputs, ScheduleOutput[] schedOutputs,
+            int[] loadedXY, int loadedCount, int[] loadOut, int[] unloadOut,
+            byte[] grid, int[] pathOut)
+        {
+            float[] managedScores = new float[npcScores.Length];
+            float[] nativeScores = new float[npcScores.Length];
+            ScheduleOutput[] managedSched = new ScheduleOutput[schedOutputs.Length];
+            ScheduleOutput[] nativeSched = new ScheduleOutput[schedOutputs.Length];
+            int[] managedLoad = new int[loadOut.Length];
+            int[] nativeLoad = new int[loadOut.Length];
+            int[] managedUnload = new int[unloadOut.Length];
+            int[] nativeUnload = new int[unloadOut.Length];
+            int[] managedPath = new int[pathOut.Length];
+            int[] nativePath = new int[pathOut.Length];
+
+            NativeBridge.Backend = NativeBackend.Managed;
+            NativeBridge.ScoreNpcs(npcInputs, NpcCount, managedScores);
+            NativeBridge.UpdateSchedules(schedInputs, NpcCount, managedSched);
+            NativeBridge.PlanChunks(7, -3, 2, loadedXY, loadedCount, managedLoad, 25, managedUnload, loadedCount,
+                out int mLoadCount, out int mUnloadCount);
+            int mPathLen = NativeBridge.FindPath(PathGrid, PathGrid, grid, grid.Length, 0, 0, PathGrid - 1, PathGrid - 1,
+                true, managedPath, managedPath.Length / 2);
+
+            NativeBridge.Backend = NativeBackend.Native;
+            NativeBridge.ScoreNpcs(npcInputs, NpcCount, nativeScores);
+            NativeBridge.UpdateSchedules(schedInputs, NpcCount, nativeSched);
+            NativeBridge.PlanChunks(7, -3, 2, loadedXY, loadedCount, nativeLoad, 25, nativeUnload, loadedCount,
+                out int nLoadCount, out int nUnloadCount);
+            int nPathLen = NativeBridge.FindPath(PathGrid, PathGrid, grid, grid.Length, 0, 0, PathGrid - 1, PathGrid - 1,
+                true, nativePath, nativePath.Length / 2);
+
+            for (int i = 0; i < managedScores.Length; i++)
+                if (Math.Abs(managedScores[i] - nativeScores[i]) > 1e-6f)
+                    return $"npc_scores[{i}] managed={managedScores[i]} native={nativeScores[i]}";
+            for (int i = 0; i < managedSched.Length; i++)
+            {
+                if (managedSched[i].index != nativeSched[i].index
+                    || managedSched[i].activity != nativeSched[i].activity
+                    || managedSched[i].entryCount != nativeSched[i].entryCount
+                    || Math.Abs(managedSched[i].targetX - nativeSched[i].targetX) > 1e-4f
+                    || Math.Abs(managedSched[i].targetZ - nativeSched[i].targetZ) > 1e-4f)
+                    return $"schedule[{i}] differs";
+            }
+            if (mLoadCount != nLoadCount || mUnloadCount != nUnloadCount)
+                return $"chunk counts managed=({mLoadCount},{mUnloadCount}) native=({nLoadCount},{nUnloadCount})";
+            for (int i = 0; i < mLoadCount * 2; i++)
+                if (managedLoad[i] != nativeLoad[i]) return $"chunk load[{i}] differs";
+            for (int i = 0; i < mUnloadCount * 2; i++)
+                if (managedUnload[i] != nativeUnload[i]) return $"chunk unload[{i}] differs";
+            if (mPathLen != nPathLen) return $"path length managed={mPathLen} native={nPathLen}";
+            for (int i = 0; i < mPathLen * 2; i++)
+                if (managedPath[i] != nativePath[i]) return $"path[{i}] differs";
+            return null;
         }
 
         private static void AddSystem(
