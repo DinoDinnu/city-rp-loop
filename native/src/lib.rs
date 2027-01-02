@@ -140,9 +140,10 @@ pub fn update_schedule(input: &ScheduleInput) -> ScheduleOutput {
     let mut chosen: i32 = 0;
     for i in 0..SCHEDULE_ENTRY_COUNT {
         let (start, end, _, _, _) = schedule_entry(i, work_start, input.home_x, input.home_z, input.work_x, input.work_z);
+        // Later entries win when early entries overlap (e.g. taxi work starts at 6
+        // while the generic 0-7 sleep block also covers that hour).
         if hour >= start && hour < end {
             chosen = i;
-            break;
         }
     }
     let (_, _, activity, target_x, target_z) = schedule_entry(

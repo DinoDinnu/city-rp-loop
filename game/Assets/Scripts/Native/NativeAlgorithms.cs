@@ -96,10 +96,11 @@ namespace MobileRP.Native
                 float start, end, x, z;
                 int activity;
                 ScheduleEntry(i, workStart, input, out start, out end, out activity, out x, out z);
+                // Later entries win when early entries overlap (e.g. taxi work
+                // starts at 6 while the generic 0-7 sleep block also covers it).
                 if (hour >= start && hour < end)
                 {
                     chosen = i;
-                    break;
                 }
             }
             float cstart, cend, cx, cz;
