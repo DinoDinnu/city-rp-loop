@@ -4,9 +4,7 @@
     "MobileRP.Runtime"
   ],
   "includePlatforms": [
-    "Editor",
-    "Standalone",
-    "Android"
+    "Editor"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"
